@@ -1,29 +1,38 @@
+<div align="center">
+
+<img src="custom_components/rezeptkiste/brand/icon@2x.png" width="112" alt="Symbol der Rezeptkiste">
+
 # Rezeptkiste für Home Assistant
 
-Zeigt Wochenplan, Timer und Einkaufsliste aus der
-[Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant.
+**Was gibt es heute, was muss ich einkaufen, und wann ist das Brot fertig?**<br>
+Bringt Wochenplan, Einkaufsliste und Timer aus der [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) auf dein Dashboard.
 
-*[English version below](#english)*
+[Installation](#installation) · [Einrichten](#einrichten) · [Nachricht aufs Handy](#nachricht-aufs-handy) · [English](#english)
 
-<img src="docs/uebersicht.png" width="336" alt="Rezeptkiste in Home Assistant: Einkaufsliste, heute geplante Rezepte, nächster Back-Timer und Wochenplan">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dunkel.png">
+  <img src="docs/dashboard-hell.png" alt="Dashboard in Home Assistant mit heute geplanten Rezepten, Kalender, laufenden Back- und Koch-Timern und Einkaufsliste">
+</picture>
+
+</div>
 
 ## Was du bekommst
 
-| In Home Assistant | Inhalt |
-|---|---|
-| Kalender **Wochenplan** | ein ganztägiger Eintrag pro geplantem Rezept, mit Menge, Dauer und Link |
-| Sensor **Heute geplant** | die Titel von heute, sonst „Nichts geplant“. Die Rezepte einzeln im Attribut `recipes` |
-| Sensor **Wird gerade gebacken** | das Rezept, das gerade gebacken wird, bei mehreren alle mit Komma getrennt. Sonst „Nichts“ |
-| Sensor **Nächster Back-Timer** | wann die nächste Backphase endet, mit Bezeichnung, Person und Rezept |
-| Sensor **Offene Backphasen** | wie viele laufen, für alle im Haushalt. Abgelaufene zählen mit, bis jemand weiterschaltet |
-| Ereignis **Back-Timer** | meldet jede abgelaufene Backphase einmal |
-| Sensor **Nächster Koch-Timer** | wann der nächste Timer aus einem Rezeptschritt endet, mit Rezept, Schritt und Person |
-| Sensor **Laufende Koch-Timer** | wie viele laufen, für alle im Haushalt |
-| Ereignis **Koch-Timer** | meldet jeden abgelaufenen Koch-Timer einmal |
-| To-do-Liste **Einkaufsliste** | die neueste Liste, nur lesen. Abhaken geht in der Rezeptkiste |
+| | In Home Assistant | Inhalt |
+|:---:|---|---|
+| 📅 | Kalender **Wochenplan** | ein ganztägiger Eintrag pro geplantem Rezept, mit Menge, Dauer und Link |
+| 🍽️ | Sensor **Heute geplant** | die Rezepte von heute, einzeln im Attribut `recipes` |
+| 🛒 | To-do-Liste **Einkaufsliste** | die neueste Liste, nur lesen. Abhaken geht in der Rezeptkiste |
+| 🍞 | Sensor **Wird gerade gebacken** | das Rezept im Ofen oder in der Gare, bei mehreren alle |
+| ⏳ | Sensor **Nächster Back-Timer** | wann die nächste Backphase endet, mit Bezeichnung, Person und Rezept |
+| 🔢 | Sensor **Offene Backphasen** | wie viele laufen. Abgelaufene zählen mit, bis jemand weiterschaltet |
+| 🔔 | Ereignis **Back-Timer** | meldet jede abgelaufene Backphase einmal |
+| ⏲️ | Sensor **Nächster Koch-Timer** | wann der nächste Timer aus einem Rezeptschritt endet, mit Rezept, Schritt und Person |
+| 🔢 | Sensor **Laufende Koch-Timer** | wie viele laufen. Abgelaufene zählen mit, bis jemand sie ausschaltet, höchstens 10 Minuten |
+| 🔔 | Ereignis **Koch-Timer** | meldet jeden abgelaufenen Koch-Timer einmal |
 
-Was in der Rezeptkiste ausgeschaltet ist oder das Token nicht lesen darf, erscheint nicht. Änderungen daran übernimmt die
-Integration innerhalb von 15 Minuten.
+Timer gelten für alle im Haushalt. Was in der Rezeptkiste ausgeschaltet ist oder das Token nicht lesen darf, erscheint
+nicht. Änderungen daran übernimmt die Integration innerhalb von 15 Minuten.
 
 ## Voraussetzungen
 
@@ -35,9 +44,12 @@ Integration innerhalb von 15 Minuten.
 
 [![Rezeptkiste im Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=asautermeister&repository=rezeptkiste-homeassistant&category=integration)
 
-Der Link öffnet diese Integration im Marketplace deines Home Assistant. Bestätige dort, dass sie als eigenes Repository
-hinzugefügt wird, und installiere sie. Home Assistant muss dafür mit GitHub verbunden sein. Updates erscheinen danach unter
-*Einstellungen → Updates*.
+1. Auf den Knopf klicken. Er öffnet diese Integration im Marketplace deines Home Assistant, das dafür mit GitHub verbunden
+   sein muss.
+2. Bestätigen, dass sie als eigenes Repository hinzugefügt wird, und installieren.
+3. Home Assistant neu starten.
+
+Updates erscheinen danach unter *Einstellungen → Updates*. Auch sie brauchen einen Neustart.
 
 <details>
 <summary>Von Hand installieren</summary>
@@ -54,19 +66,30 @@ Zum Aktualisieren den Inhalt des Ordners durch das neue Paket ersetzen und neu s
 
 ## Einrichten
 
-1. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
-   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen, Koch-Timer und
-   Einkaufsliste anlegen.
-2. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
-   und Token eintragen.
+**In der Rezeptkiste**
 
-## Beispiel: Nachricht aufs Handy
+1. Unter *Verwaltung → Funktionen* die Schnittstelle einschalten.
+2. Unter *Verwaltung → Schnittstelle* ein Token anlegen, mit Wochenplan, Einkaufsliste, Backen und Koch-Timer.
+
+**In Home Assistant**
+
+3. Unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen.
+4. Adresse und Token eintragen, fertig.
+
+> [!TIP]
+> Ein Token lässt sich später nicht erweitern. Soll mehr erscheinen, z. B. die Koch-Timer, lege ein neues an und trage es
+> über das Drei-Punkte-Menü der Integration unter *Neu konfigurieren* ein.
+
+## Nachricht aufs Handy
 
 ```yaml
-alias: Backphase fertig
+alias: Timer aus der Rezeptkiste
+mode: queued
 triggers:
   - trigger: state
-    entity_id: event.rezeptkiste_back_timer
+    entity_id:
+      - event.rezeptkiste_back_timer
+      - event.rezeptkiste_koch_timer
     not_from: unavailable
     not_to: [unavailable, unknown]
 actions:
@@ -76,20 +99,93 @@ actions:
       message: "{{ trigger.to_state.attributes.label }} ist fertig ({{ trigger.to_state.attributes.person }})"
 ```
 
-Weitere Attribute: `next` (nächste Phase), `phase`, `phases` und `url`.
+Die Entitäten heißen bei dir vielleicht anders: Der Name richtet sich nach der Sprache deines Home Assistant und dem
+Bereich, dem das Gerät zugeordnet ist, z. B. `event.kuche_rezeptkiste_back_timer`. Die genaue ID steht in den Details der
+Entität.
 
-Für Koch-Timer dasselbe mit `event.rezeptkiste_koch_timer`. Dort gibt es statt der Phasen das Attribut `minutes`, die
-eingestellte Dauer.
+| Attribut | Inhalt | Back-Timer | Koch-Timer |
+|---|---|:---:|:---:|
+| `label` | Phase oder Schritt | ✓ | ✓ |
+| `person` | wer den Timer gestartet hat | ✓ | ✓ |
+| `recipe`, `url` | Rezept und Link dazu | ✓ | ✓ |
+| `phase`, `phases`, `next` | aktuelle Phase, Anzahl, nächste Phase | ✓ | |
+| `minutes` | eingestellte Dauer | | ✓ |
 
-Die Entität heißt bei dir vielleicht anders: Der Name richtet sich nach der Sprache deines Home Assistant und dem Bereich, dem
-das Gerät zugeordnet ist, z. B. `event.kuche_rezeptkiste_back_timer`. Die genaue ID steht in den Details der Entität.
+<details>
+<summary><b>Dashboard wie im Bild</b></summary>
+
+Neues Dashboard anlegen, über das Drei-Punkte-Menü den *Raw-Konfigurationseditor* öffnen und einfügen:
+
+```yaml
+views:
+  - title: Küche
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Essen
+            icon: mdi:silverware-fork-knife
+          - type: tile
+            entity: sensor.rezeptkiste_heute_geplant
+            name: Heute geplant
+            color: green
+            grid_options:
+              columns: 12
+          - type: calendar
+            entities:
+              - calendar.rezeptkiste_wochenplan
+            initial_view: listWeek
+      - type: grid
+        cards:
+          - type: heading
+            heading: Timer
+            icon: mdi:timer-outline
+          - type: tile
+            entity: sensor.rezeptkiste_wird_gerade_gebacken
+            name: Wird gerade gebacken
+            color: brown
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.rezeptkiste_nachster_back_timer
+            name: Nächster Back-Timer
+            color: orange
+            state_content: [state, label, person]
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.rezeptkiste_nachster_koch_timer
+            name: Nächster Koch-Timer
+            color: red
+            state_content: [state, recipe, label]
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.rezeptkiste_laufende_koch_timer
+            name: Laufende Koch-Timer
+            color: red
+            grid_options:
+              columns: 12
+      - type: grid
+        cards:
+          - type: heading
+            heading: Einkaufen
+            icon: mdi:cart-outline
+          - type: todo-list
+            entity: todo.rezeptkiste_einkaufsliste
+            title: Einkaufsliste
+```
+
+</details>
 
 ## Gut zu wissen
 
 - **Abfrage:** Timer alle 30 Sekunden, Einkaufsliste alle 5 Minuten, Wochenplan alle 15 Minuten. Das Ende eines bekannten
-  Timers meldet Home Assistant trotzdem auf die Sekunde.
+  Timers meldet Home Assistant trotzdem auf die Sekunde. Nur Timer unter 30 Sekunden können verspätet ankommen.
 - **Neu gestartet:** Läuft ein Timer ab, während Home Assistant aus ist, wird er nicht nachgemeldet.
-- **Koch-Timer** aus den Rezeptschritten fehlen noch, sie leben bisher nur im Browser.
+- **Koch-Timer** laufen im Browser. Ohne Verbindung zur Rezeptkiste erfährt Home Assistant davon erst, wenn sie wieder da ist.
 
 ## Sicherheit
 
@@ -113,24 +209,30 @@ pytest
 ruff check . && ruff format --check .
 ```
 
-Konzept und Diskussion: [asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78)
+Fehler und Ideen bitte als [Issue](https://github.com/asautermeister/rezeptkiste-homeassistant/issues), auf Deutsch oder Englisch. Zur Entstehung:
+[asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78).
 
 Eine neue Version erscheint von selbst, sobald auf `main` eine höhere `version` in der `manifest.json` steht.
 Was neu ist, gehört vorher in die [CHANGELOG.md](CHANGELOG.md), daraus entstehen die Release-Notizen.
 
 ## English
 
-Shows the meal plan, baking timers and shopping list from the self-hosted recipe app
-[Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant. The interface is available in German and English.
+**What's for dinner, what do I need to buy, and when is the bread done?** Shows the meal plan, shopping list and timers from the
+self-hosted recipe app [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant, in German or English.
 
-- **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
-- **Baking timers** of everyone in the household: current recipe, next end time, number of open phases, and an event when a phase finishes
-- **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one finishes (Rezeptkiste 1.6.9 or later)
-- **Shopping list** as a read-only to-do list
+- 📅 **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
+- 🛒 **Shopping list** as a read-only to-do list
+- 🍞 **Baking timers** of everyone in the household: current recipe, next end time, open phases, and an event when a phase ends
+- ⏲️ **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one ends
 
-Requires Home Assistant 2026.11 and Rezeptkiste 1.6.5 or later. Install it with the badge above, turn on the API in Rezeptkiste
-(*Administration → Features*) and create a token with access to the meal plan, baking, cooking timers and shopping list. Then add
-**Rezeptkiste** under *Settings → Devices & services*.
+**Requirements:** Home Assistant 2026.11 or later, Rezeptkiste 1.6.5 or later (1.6.9 for cooking timers).
+
+**Setup**
+
+1. Install it with the [badge above](#installation) and restart Home Assistant.
+2. In Rezeptkiste, turn on the API under *Administration → Features* and create a token with access to the meal plan, shopping
+   list, baking and cooking timers.
+3. In Home Assistant, add **Rezeptkiste** under *Settings → Devices & services* and enter the address and token.
 
 ## Lizenz
 
