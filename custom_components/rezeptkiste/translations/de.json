@@ -11,7 +11,7 @@
       "cannot_connect": "Die Rezeptkiste ist nicht erreichbar oder antwortet unerwartet. Prüfe Adresse und Zertifikat.",
       "invalid_auth": "Die Rezeptkiste nimmt dieses Token nicht an.",
       "invalid_url": "Bitte eine Adresse mit http:// oder https:// eingeben, ohne Benutzername und Passwort.",
-      "no_areas": "Dieses Token darf nichts lesen, was diese Integration anzeigt. Prüfe die Bereiche des Tokens und ob Wochenplan, Backen oder Einkaufsliste eingeschaltet ist.",
+      "no_areas": "Dieses Token darf nichts lesen, was diese Integration anzeigt. Prüfe die Bereiche des Tokens und ob die Funktionen eingeschaltet sind.",
       "rate_limited": "Zu viele Anfragen. Bitte 15 Minuten warten und noch einmal versuchen.",
       "redirect": "Diese Adresse leitet auf eine andere um. Gib die endgültige ein, meist die mit https.",
       "token_required": "Gib bei einer neuen Adresse auch das Token noch einmal ein.",
@@ -21,7 +21,7 @@
     "step": {
       "user": {
         "title": "Rezeptkiste",
-        "description": "Zeigt Wochenplan, Timer und Einkaufsliste aus deiner Rezeptkiste. Dort muss die Schnittstelle eingeschaltet sein (Verwaltung → Funktionen).",
+        "description": "Zeigt Wochenplan, Timer, Einkaufsliste und Status aus deiner Rezeptkiste. Dort muss die Schnittstelle eingeschaltet sein (Verwaltung → Funktionen).",
         "data": {
           "url": "Adresse",
           "token": "Zugriffstoken",
@@ -29,7 +29,7 @@
         },
         "data_description": {
           "url": "Adresse deiner Rezeptkiste, zum Beispiel {example_url}. Nimm https: Ohne könnte jeder in deinem Netz das Token mitlesen.",
-          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen, Koch-Timer und Einkaufsliste.",
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf alles, was Home Assistant anzeigen soll.",
           "verify_ssl": "Nur bei einem selbst signierten Zertifikat im eigenen Netz ausschalten."
         }
       },
@@ -40,7 +40,7 @@
           "token": "Zugriffstoken"
         },
         "data_description": {
-          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen, Koch-Timer und Einkaufsliste."
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf alles, was Home Assistant anzeigen soll."
         }
       },
       "reconfigure": {
@@ -130,6 +130,12 @@
           "nothing": "Nichts"
         }
       },
+      "failed": {
+        "name": "Fehlgeschlagene Erkennungen"
+      },
+      "last_backup": {
+        "name": "Letztes Backup"
+      },
       "next_cook_timer": {
         "name": "Nächster Koch-Timer",
         "state_attributes": {
@@ -176,6 +182,12 @@
           }
         }
       },
+      "problems": {
+        "name": "Offene Probleme"
+      },
+      "review": {
+        "name": "Ungeprüfte Rezepte"
+      },
       "running_cook_timers": {
         "name": "Laufende Koch-Timer"
       },
@@ -205,8 +217,31 @@
     "rate_limited": {
       "message": "Zu viele Anfragen an die Rezeptkiste."
     },
+    "suggestion_unavailable": {
+      "message": "Rezeptvorschläge sind nicht verfügbar. In der Rezeptkiste muss „Würfeln“ eingeschaltet sein, und das Token braucht den Bereich „Rezeptvorschlag“."
+    },
     "update_failed": {
       "message": "Die Rezeptkiste konnte nicht gelesen werden: {error}"
+    }
+  },
+  "services": {
+    "suggest_recipe": {
+      "name": "Rezept vorschlagen",
+      "description": "Schlägt ein zufälliges Hauptgericht vor. Bei jedem Aufruf ein anderes. Passt kein Rezept, sind Titel und Link leer.",
+      "fields": {
+        "vegetarian": {
+          "name": "Nur vegetarisch",
+          "description": "Nur Rezepte ohne Fleisch und Fisch."
+        },
+        "quick": {
+          "name": "Höchstens 30 Minuten",
+          "description": "Nur Rezepte, die insgesamt höchstens 30 Minuten dauern."
+        },
+        "config_entry_id": {
+          "name": "Rezeptkiste",
+          "description": "Nur nötig, wenn mehrere eingerichtet sind."
+        }
+      }
     }
   }
 }

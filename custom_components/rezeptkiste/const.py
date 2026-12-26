@@ -14,7 +14,11 @@ AREA_PLAN = "wochenplan"
 AREA_TIMERS = "backen"
 AREA_COOKING = "kochen"
 AREA_SHOPPING = "einkaufsliste"
-AREAS = (AREA_PLAN, AREA_TIMERS, AREA_COOKING, AREA_SHOPPING)
+AREA_SUGGESTION = "wuerfeln"
+AREA_STATUS = "status"
+AREAS = (AREA_PLAN, AREA_TIMERS, AREA_COOKING, AREA_SHOPPING, AREA_SUGGESTION, AREA_STATUS)
+# Haben in der Rezeptkiste keinen eigenen Schalter
+AREAS_ALWAYS_ON = (AREA_COOKING, AREA_STATUS)
 
 # Arten von Timern in der Schnittstelle, dazu der Bereich, in dem sie stehen
 KIND_BAKE = "bake"
@@ -25,6 +29,7 @@ INTERVAL_INFO = timedelta(minutes=15)
 INTERVAL_PLAN = timedelta(minutes=15)
 INTERVAL_TIMERS = timedelta(seconds=30)
 INTERVAL_SHOPPING = timedelta(minutes=5)
+INTERVAL_STATUS = timedelta(minutes=15)
 
 # So weit schaut der Wochenplan voraus (für „heute“ und den nächsten Termin)
 PLAN_DAYS = 14

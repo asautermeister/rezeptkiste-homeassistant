@@ -1,18 +1,62 @@
 {
   "entity": {
-    "calendar": { "plan": { "default": "mdi:silverware-fork-knife" } },
+    "calendar": {
+      "plan": {
+        "default": "mdi:silverware-fork-knife"
+      }
+    },
     "event": {
-      "cook_timer": { "default": "mdi:timer-alert-outline" },
-      "timer": { "default": "mdi:timer-alert-outline" }
+      "cook_timer": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "timer": {
+        "default": "mdi:timer-alert-outline"
+      }
     },
     "sensor": {
-      "baking": { "default": "mdi:bread-slice" },
-      "next_timer": { "default": "mdi:timer-sand" },
-      "next_cook_timer": { "default": "mdi:timer-sand" },
-      "running_cook_timers": { "default": "mdi:pot-mix-outline" },
-      "running_timers": { "default": "mdi:bread-slice-outline" },
-      "today": { "default": "mdi:pot-steam-outline" }
+      "baking": {
+        "default": "mdi:bread-slice"
+      },
+      "failed": {
+        "default": "mdi:image-broken-variant"
+      },
+      "last_backup": {
+        "default": "mdi:backup-restore"
+      },
+      "next_cook_timer": {
+        "default": "mdi:timer-sand"
+      },
+      "next_timer": {
+        "default": "mdi:timer-sand"
+      },
+      "problems": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "0": "mdi:check-circle-outline"
+        }
+      },
+      "review": {
+        "default": "mdi:text-box-search-outline"
+      },
+      "running_cook_timers": {
+        "default": "mdi:pot-mix-outline"
+      },
+      "running_timers": {
+        "default": "mdi:bread-slice-outline"
+      },
+      "today": {
+        "default": "mdi:pot-steam-outline"
+      }
     },
-    "todo": { "shopping_list": { "default": "mdi:basket-outline" } }
+    "todo": {
+      "shopping_list": {
+        "default": "mdi:basket-outline"
+      }
+    }
+  },
+  "services": {
+    "suggest_recipe": {
+      "service": "mdi:dice-multiple-outline"
+    }
   }
 }

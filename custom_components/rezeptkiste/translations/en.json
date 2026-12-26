@@ -11,7 +11,7 @@
       "cannot_connect": "Rezeptkiste cannot be reached or gave an unexpected answer. Check the address and the certificate.",
       "invalid_auth": "Rezeptkiste does not accept this token.",
       "invalid_url": "Enter an address that starts with http:// or https://, without a user name or password.",
-      "no_areas": "This token cannot read anything that this integration shows. Check the areas of the token and whether meal plan, baking or shopping list is turned on.",
+      "no_areas": "This token cannot read anything that this integration shows. Check the areas of the token and whether the features are turned on.",
       "rate_limited": "Too many requests. Wait 15 minutes and try again.",
       "redirect": "This address redirects to another one. Enter the final address, usually the one with https.",
       "token_required": "Enter the token again when you change the address.",
@@ -21,7 +21,7 @@
     "step": {
       "user": {
         "title": "Rezeptkiste",
-        "description": "Shows the meal plan, timers and shopping list from your Rezeptkiste. The API must be turned on there (Administration → Features).",
+        "description": "Shows the meal plan, timers, shopping list and status from your Rezeptkiste. The API must be turned on there (Administration → Features).",
         "data": {
           "url": "Address",
           "token": "Access token",
@@ -29,7 +29,7 @@
         },
         "data_description": {
           "url": "Address of your Rezeptkiste, for example {example_url}. Use https: without it, anyone in your network could read the token.",
-          "token": "Create it in Rezeptkiste under Administration → Interface, with access to the meal plan, baking, cooking timers and shopping list.",
+          "token": "Create it in Rezeptkiste under Administration → Interface, with access to everything Home Assistant should show.",
           "verify_ssl": "Only turn this off for a self-signed certificate in your own network."
         }
       },
@@ -40,7 +40,7 @@
           "token": "Access token"
         },
         "data_description": {
-          "token": "Create it in Rezeptkiste under Administration → Interface, with access to the meal plan, baking, cooking timers and shopping list."
+          "token": "Create it in Rezeptkiste under Administration → Interface, with access to everything Home Assistant should show."
         }
       },
       "reconfigure": {
@@ -130,6 +130,12 @@
           "nothing": "Nothing"
         }
       },
+      "failed": {
+        "name": "Failed recognitions"
+      },
+      "last_backup": {
+        "name": "Last backup"
+      },
       "next_cook_timer": {
         "name": "Next cooking timer",
         "state_attributes": {
@@ -176,6 +182,12 @@
           }
         }
       },
+      "problems": {
+        "name": "Open problems"
+      },
+      "review": {
+        "name": "Unreviewed recipes"
+      },
       "running_cook_timers": {
         "name": "Running cooking timers"
       },
@@ -205,8 +217,31 @@
     "rate_limited": {
       "message": "Too many requests to Rezeptkiste."
     },
+    "suggestion_unavailable": {
+      "message": "Recipe suggestions are not available. “Roll the dice” must be turned on in Rezeptkiste, and the token needs access to “Recipe suggestion”."
+    },
     "update_failed": {
       "message": "Rezeptkiste could not be read: {error}"
+    }
+  },
+  "services": {
+    "suggest_recipe": {
+      "name": "Suggest recipe",
+      "description": "Suggests a random main course, a different one each time. If no recipe matches, title and link are empty.",
+      "fields": {
+        "vegetarian": {
+          "name": "Vegetarian only",
+          "description": "Only recipes without meat or fish."
+        },
+        "quick": {
+          "name": "30 minutes at most",
+          "description": "Only recipes that take no more than 30 minutes in total."
+        },
+        "config_entry_id": {
+          "name": "Rezeptkiste",
+          "description": "Only needed if more than one is set up."
+        }
+      }
     }
   }
 }

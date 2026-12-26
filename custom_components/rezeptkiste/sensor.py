@@ -1,14 +1,17 @@
-"""Sensoren: heute geplant, wird gerade gebacken, nächster und laufende Timer."""
+"""Sensoren: heute geplant, wird gerade gebacken, nächster und laufende Timer, Status."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
+    SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
@@ -19,6 +22,8 @@ from .const import KIND_BAKE, KIND_COOK
 from .coordinator import (
     PlanCoordinator,
     RezeptkisteConfigEntry,
+    Status,
+    StatusCoordinator,
     Timer,
     TimerCoordinator,
 )
@@ -27,6 +32,24 @@ from .entity import RezeptkisteEntity
 PARALLEL_UPDATES = 0
 # Längere Zustände nimmt Home Assistant nicht an
 MAX_STATE = 255
+
+
+@dataclass(frozen=True, kw_only=True)
+class StatusDescription(SensorEntityDescription):
+    """Woher ein Status-Sensor seinen Wert nimmt."""
+
+    value: Callable[[Status], int | datetime | None]
+
+
+STATUS_SENSORS = (
+    StatusDescription(key="problems", state_class=SensorStateClass.MEASUREMENT, value=lambda s: s.problems),
+    StatusDescription(key="review", state_class=SensorStateClass.MEASUREMENT, value=lambda s: s.review),
+    StatusDescription(key="failed", state_class=SensorStateClass.MEASUREMENT, value=lambda s: s.failed),
+    # Nur beim nächtlichen Backup der App: Sichert ein anderer Container, kennt sie den Zeitpunkt nicht
+    StatusDescription(
+        key="last_backup", device_class=SensorDeviceClass.TIMESTAMP, value=lambda s: s.last_backup
+    ),
+)
 
 
 async def async_setup_entry(
@@ -47,6 +70,12 @@ async def async_setup_entry(
         if KIND_COOK in data.timers.kinds:
             entities.append(NextTimerSensor(data.timers, "next_cook_timer", KIND_COOK))
             entities.append(RunningTimersSensor(data.timers, "running_cook_timers", KIND_COOK))
+    if data.status:
+        entities += [
+            StatusSensor(data.status, description)
+            for description in STATUS_SENSORS
+            if description.key != "last_backup" or data.status.data.nightly
+        ]
     async_add_entities(entities)
 
 
@@ -167,3 +196,20 @@ class RunningTimersSensor(TimerSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Alle Timer, der früheste zuerst."""
         return {"timers": timer_list(self._timers)}
+
+
+class StatusSensor(RezeptkisteEntity[StatusCoordinator], SensorEntity):
+    """Eine Zahl oder ein Zeitpunkt aus dem Status."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    entity_description: StatusDescription
+
+    def __init__(self, coordinator: StatusCoordinator, description: StatusDescription) -> None:
+        """Beschreibung merken."""
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> int | datetime | None:
+        """Aktueller Wert."""
+        return self.entity_description.value(self.coordinator.data)

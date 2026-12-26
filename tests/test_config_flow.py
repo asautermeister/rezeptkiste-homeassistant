@@ -38,8 +38,8 @@ async def test_user(hass: HomeAssistant, server: Server) -> None:
         ({"status": {"*": 500}}, "cannot_connect"),
         ({"status": {"*": 301}}, "redirect"),
         ({"api_version": 2}, "unsupported_version"),
-        ({"scopes": ["status"]}, "no_areas"),
-        ({"features": {}}, "no_areas"),
+        ({"scopes": []}, "no_areas"),
+        ({"scopes": ["wochenplan", "wuerfeln"], "features": {}}, "no_areas"),
     ],
 )
 async def test_errors(hass: HomeAssistant, server: Server, change: dict, error: str) -> None:

@@ -25,6 +25,7 @@ from .const import (
     INTERVAL_INFO,
     INTERVAL_PLAN,
     INTERVAL_SHOPPING,
+    INTERVAL_STATUS,
     INTERVAL_TIMERS,
     KIND_COOK,
     LOGGER,
@@ -38,10 +39,12 @@ type RezeptkisteConfigEntry = ConfigEntry[RezeptkisteData]
 class RezeptkisteData:
     """Was zu einer eingerichteten Rezeptkiste gehört. None = Bereich nicht verfügbar."""
 
+    client: RezeptkisteClient
     info: InfoCoordinator
     plan: PlanCoordinator | None = None
     timers: TimerCoordinator | None = None
     shopping: ShoppingCoordinator | None = None
+    status: StatusCoordinator | None = None
 
 
 class RezeptkisteCoordinator[DataT](DataUpdateCoordinator[DataT]):
@@ -288,3 +291,51 @@ class ShoppingCoordinator(RezeptkisteCoordinator[dict[str, Any] | None]):
 
     async def _fetch(self) -> dict[str, Any] | None:
         return (await self.client.shopping_list())["list"]
+
+
+@dataclass(frozen=True)
+class Status:
+    """Wie es der Rezeptkiste geht."""
+
+    problems: int
+    review: int
+    failed: int
+    # Sichert die App selbst jede Nacht? Nur dann kennt sie den Zeitpunkt
+    nightly: bool
+    last_backup: datetime | None
+
+
+class StatusCoordinator(RezeptkisteCoordinator[Status]):
+    """Probleme, ungeprüfte Rezepte, letztes Backup."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: RezeptkisteConfigEntry,
+        client: RezeptkisteClient,
+    ) -> None:
+        """Abfrage einrichten."""
+        super().__init__(hass, entry, client, "Status", INTERVAL_STATUS)
+
+    async def _fetch(self) -> Status:
+        data = await self.client.status()
+        last = data["backup"]["last_at"]
+        return Status(
+            problems=data["problems"],
+            review=data["recipes"]["review"],
+            failed=data["recipes"]["failed"],
+            nightly=data["backup"]["nightly"],
+            last_backup=dt_util.parse_datetime(last, raise_on_error=True) if last else None,
+        )
+
+    @callback
+    def watch(self) -> CALLBACK_TYPE:
+        """Neu laden, wenn das nächtliche Backup ein- oder ausgeschaltet wurde: Der Sensor kommt oder geht."""
+        before = self.data.nightly
+
+        @callback
+        def _changed() -> None:
+            if self.last_update_success and self.data.nightly != before:
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+        return self.async_add_listener(_changed)

@@ -1,0 +1,14 @@
+suggest_recipe:
+  fields:
+    vegetarian:
+      default: false
+      selector:
+        boolean:
+    quick:
+      default: false
+      selector:
+        boolean:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: rezeptkiste

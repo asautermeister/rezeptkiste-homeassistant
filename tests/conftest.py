@@ -44,8 +44,14 @@ class Server:
         self.plan: dict[date, list[dict[str, Any]]] = {}
         self.timers: list[dict[str, Any]] = []
         self.list: dict[str, Any] | None = None
+        self.suggestion: dict[str, Any] = {"count": 0, "recipe": None, "minutes": None}
+        self.summary: dict[str, Any] = {
+            "problems": 0,
+            "recipes": {"total": 12, "review": 0, "failed": 0},
+            "backup": {"nightly": False, "last_at": None, "failed": False, "last_download_at": None},
+        }
         self.clock_offset = timedelta()
-        for path in ("info", "wochenplan", "timer", "einkaufsliste"):
+        for path in ("info", "wochenplan", "timer", "einkaufsliste", "vorschlag", "status"):
             mocker.get(f"{URL}/api/v1/{path}", side_effect=self._answer)
 
     async def _answer(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
@@ -77,6 +83,10 @@ class Server:
             }
         elif path == "timer":
             body = {"now": now, "timers": self.timers}
+        elif path == "vorschlag":
+            body = {"now": now, **self.suggestion}
+        elif path == "status":
+            body = {"now": now, "version": self.version, **self.summary}
         else:
             body = {"now": now, "list": self.list}
         return AiohttpClientMockResponse(method, url, json=body)

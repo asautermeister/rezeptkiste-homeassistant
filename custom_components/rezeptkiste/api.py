@@ -6,7 +6,7 @@ from typing import Any
 from aiohttp import ClientError, ClientSession, ClientTimeout
 from yarl import URL
 
-from .const import API_VERSION, AREA_COOKING, AREAS
+from .const import API_VERSION, AREAS, AREAS_ALWAYS_ON
 
 TIMEOUT = ClientTimeout(total=15)
 
@@ -53,12 +53,12 @@ def normalize_url(value: str) -> str:
 def available_areas(info: dict[str, Any]) -> frozenset[str]:
     """Bereiche, die das Token lesen darf und die in der Rezeptkiste eingeschaltet sind.
 
-    Koch-Timer haben dort keinen eigenen Schalter und fehlen deshalb unter „features“.
+    Was dort keinen eigenen Schalter hat, fehlt unter „features“ und gilt als eingeschaltet.
     """
     return frozenset(
         area
         for area in AREAS
-        if area in info["scopes"] and info["features"].get(area, area == AREA_COOKING) is True
+        if area in info["scopes"] and info["features"].get(area, area in AREAS_ALWAYS_ON) is True
     )
 
 
@@ -115,9 +115,18 @@ class RezeptkisteClient:
         return await self._get("wochenplan", "days", {"von": first.isoformat(), "bis": last.isoformat()})
 
     async def timers(self) -> dict[str, Any]:
-        """Laufende Backphasen."""
+        """Laufende Backphasen und Koch-Timer."""
         return await self._get("timer", "timers")
 
     async def shopping_list(self) -> dict[str, Any]:
         """Neueste Einkaufsliste."""
         return await self._get("einkaufsliste", "list")
+
+    async def suggestion(self, vegetarian: bool, quick: bool) -> dict[str, Any]:
+        """Ein zufälliges Hauptgericht, bei jedem Aufruf ein anderes. „recipe“ ist None, wenn keins passt."""
+        params = {key: "1" for key, wanted in (("veg", vegetarian), ("schnell", quick)) if wanted}
+        return await self._get("vorschlag", "recipe", params)
+
+    async def status(self) -> dict[str, Any]:
+        """Offene Probleme, Zahl der Rezepte und letztes Backup."""
+        return await self._get("status", "problems")

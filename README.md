@@ -7,7 +7,7 @@
 **Was gibt es heute, was muss ich einkaufen, und wann ist das Brot fertig?**<br>
 Bringt Wochenplan, Einkaufsliste und Timer aus der [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) auf dein Dashboard.
 
-[Installation](#installation) · [Einrichten](#einrichten) · [Nachricht aufs Handy](#nachricht-aufs-handy) · [English](#english)
+[Installation](#installation) · [Einrichten](#einrichten) · [Nachricht aufs Handy](#nachricht-aufs-handy) · [Rezept vorschlagen](#rezept-vorschlagen) · [English](#english)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dunkel.png">
@@ -30,6 +30,9 @@ Bringt Wochenplan, Einkaufsliste und Timer aus der [Rezeptkiste](https://github.
 | ⏲️ | Sensor **Nächster Koch-Timer** | wann der nächste Timer aus einem Rezeptschritt endet, mit Rezept, Schritt und Person |
 | 🔢 | Sensor **Laufende Koch-Timer** | wie viele laufen. Abgelaufene zählen mit, bis jemand sie ausschaltet, höchstens 10 Minuten |
 | 🔔 | Ereignis **Koch-Timer** | meldet jeden abgelaufenen Koch-Timer einmal |
+| 🎲 | Aktion **Rezept vorschlagen** | ein zufälliges Hauptgericht, auf Wunsch vegetarisch oder in höchstens 30 Minuten |
+| 🩺 | Sensoren **Offene Probleme**, **Ungeprüfte Rezepte**, **Fehlgeschlagene Erkennungen** | läuft in der Rezeptkiste alles? |
+| 💾 | Sensor **Letztes Backup** | Zeitpunkt des nächtlichen Backups der App |
 
 Timer gelten für alle im Haushalt. Was in der Rezeptkiste ausgeschaltet ist oder das Token nicht lesen darf, erscheint
 nicht. Änderungen daran übernimmt die Integration innerhalb von 15 Minuten.
@@ -69,7 +72,7 @@ Zum Aktualisieren den Inhalt des Ordners durch das neue Paket ersetzen und neu s
 **In der Rezeptkiste**
 
 1. Unter *Verwaltung → Funktionen* die Schnittstelle einschalten.
-2. Unter *Verwaltung → Schnittstelle* ein Token anlegen, mit Wochenplan, Einkaufsliste, Backen und Koch-Timer.
+2. Unter *Verwaltung → Schnittstelle* ein Token anlegen, mit allen Bereichen, die Home Assistant zeigen soll.
 
 **In Home Assistant**
 
@@ -180,9 +183,82 @@ views:
 
 </details>
 
+## Rezept vorschlagen
+
+Jeden Nachmittag eine Idee fürs Abendessen aufs Handy, ein Tipp öffnet das Rezept:
+
+```yaml
+alias: Was koche ich heute?
+triggers:
+  - trigger: time
+    at: "16:00:00"
+actions:
+  - action: rezeptkiste.suggest_recipe
+    data:
+      quick: true
+    response_variable: vorschlag
+  - condition: template
+    value_template: "{{ vorschlag.title is not none }}"
+  - action: notify.mobile_app_dein_handy
+    data:
+      title: Wie wäre es heute mit …
+      message: "{{ vorschlag.title }}{% if vorschlag.minutes %} ({{ vorschlag.minutes }} Minuten){% endif %}"
+      data:
+        url: "{{ vorschlag.url }}"
+        clickAction: "{{ vorschlag.url }}"
+```
+
+<details>
+<summary><b>Per Sprache fragen</b></summary>
+
+```yaml
+alias: Rezeptvorschlag per Sprache
+triggers:
+  - trigger: conversation
+    command:
+      - Was koche ich heute
+      - Schlag mir ein Rezept vor
+actions:
+  - action: rezeptkiste.suggest_recipe
+    response_variable: vorschlag
+  - set_conversation_response: >-
+      {{ 'Wie wäre es mit ' ~ vorschlag.title ~ '?' if vorschlag.title else 'Ich habe kein passendes Rezept gefunden.' }}
+```
+
+</details>
+
+| Feld | Inhalt |
+|---|---|
+| `vegetarian`, `quick` | Filter: nur vegetarisch, höchstens 30 Minuten |
+| `title`, `url`, `minutes` | Antwort: Rezept, Link und Dauer. Passt keins, sind sie leer |
+| `count` | Antwort: wie viele Rezepte zur Auswahl standen |
+
+In der Rezeptkiste muss dafür *Würfeln* eingeschaltet sein.
+
+## Warnen, wenn das Backup ausbleibt
+
+```yaml
+alias: Backup der Rezeptkiste fehlt
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: template
+    value_template: >-
+      {% set backup = states('sensor.rezeptkiste_letztes_backup') %}
+      {{ backup != 'unavailable' and as_timestamp(backup, 0) < as_timestamp(now()) - 26 * 3600 }}
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      message: Die Rezeptkiste hat seit über einem Tag kein Backup gemacht.
+```
+
+Den Sensor gibt es nur, wenn in der Rezeptkiste das nächtliche Backup eingeschaltet ist. Sichert stattdessen der Container
+`backup`, kennt sie den Zeitpunkt nicht.
+
 ## Gut zu wissen
 
-- **Abfrage:** Timer alle 30 Sekunden, Einkaufsliste alle 5 Minuten, Wochenplan alle 15 Minuten. Das Ende eines bekannten
+- **Abfrage:** Timer alle 30 Sekunden, Einkaufsliste alle 5 Minuten, Wochenplan und Status alle 15 Minuten. Das Ende eines bekannten
   Timers meldet Home Assistant trotzdem auf die Sekunde. Nur Timer unter 30 Sekunden können verspätet ankommen.
 - **Neu gestartet:** Läuft ein Timer ab, während Home Assistant aus ist, wird er nicht nachgemeldet.
 - **Koch-Timer** laufen im Browser. Ohne Verbindung zur Rezeptkiste erfährt Home Assistant davon erst, wenn sie wieder da ist.
@@ -225,6 +301,8 @@ self-hosted recipe app [Rezeptkiste](https://github.com/asautermeister/rezeptkis
 - 🛒 **Shopping list** as a read-only to-do list
 - 🍞 **Baking timers** of everyone in the household: current recipe, next end time, open phases, and an event when a phase ends
 - ⏲️ **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one ends
+- 🎲 **Suggest recipe** action for automations, scripts and voice, optionally vegetarian or 30 minutes at most
+- 🩺 **Status:** open problems, unreviewed recipes, failed recognitions, and the time of the last nightly backup
 
 **Requirements:** Home Assistant 2026.11 or later, Rezeptkiste 1.6.5 or later (1.6.9 for cooking timers).
 
@@ -232,7 +310,7 @@ self-hosted recipe app [Rezeptkiste](https://github.com/asautermeister/rezeptkis
 
 1. Install it with the [badge above](#installation) and restart Home Assistant.
 2. In Rezeptkiste, turn on *Interface for other programs* under *Administration → Features*. Then create a token under
-   *Administration → Interface* with access to the meal plan, shopping list, baking and cooking timers.
+   *Administration → Interface* with access to everything Home Assistant should show.
 3. In Home Assistant, add **Rezeptkiste** under *Settings → Devices & services* and enter the address and token.
 
 ## Lizenz

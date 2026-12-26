@@ -18,6 +18,7 @@ async def async_get_config_entry_diagnostics(
         "plan": data.plan,
         "timers": data.timers,
         "shopping": data.shopping,
+        "status": data.status,
     }
     return {
         "https": entry.data[CONF_URL].startswith("https://"),
@@ -28,6 +29,7 @@ async def async_get_config_entry_diagnostics(
         "counts": {
             "planned_days": len(data.plan.data) if data.plan else None,
             "timers": len(data.timers.data) if data.timers else None,
+            "problems": data.status.data.problems if data.status else None,
             "shopping_entries": len((data.shopping.data or {}).get("entries", [])) if data.shopping else None,
         },
     }
