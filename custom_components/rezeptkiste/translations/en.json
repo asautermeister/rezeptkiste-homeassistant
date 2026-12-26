@@ -29,7 +29,7 @@
         },
         "data_description": {
           "url": "Address of your Rezeptkiste, for example {example_url}. Use https: without it, anyone in your network could read the token.",
-          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking, cooking timers and shopping list.",
+          "token": "Create it in Rezeptkiste under Administration → Interface, with access to the meal plan, baking, cooking timers and shopping list.",
           "verify_ssl": "Only turn this off for a self-signed certificate in your own network."
         }
       },
@@ -40,7 +40,7 @@
           "token": "Access token"
         },
         "data_description": {
-          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking, cooking timers and shopping list."
+          "token": "Create it in Rezeptkiste under Administration → Interface, with access to the meal plan, baking, cooking timers and shopping list."
         }
       },
       "reconfigure": {

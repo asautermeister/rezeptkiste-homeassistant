@@ -194,6 +194,7 @@ views:
 - Home Assistant speichert das Token auf seinem Gerät und in seinen Backups. Geht eins verloren, widerrufe das Token in der
   Rezeptkiste. Home Assistant fragt dann nach einem neuen.
 - Die Diagnose zum Herunterladen enthält weder Adresse und Token noch Namen oder Rezepte.
+- Lücke gefunden? Bitte [vertraulich melden](SECURITY.md).
 
 ## Entwickeln
 
@@ -230,8 +231,8 @@ self-hosted recipe app [Rezeptkiste](https://github.com/asautermeister/rezeptkis
 **Setup**
 
 1. Install it with the [badge above](#installation) and restart Home Assistant.
-2. In Rezeptkiste, turn on the API under *Administration → Features* and create a token with access to the meal plan, shopping
-   list, baking and cooking timers.
+2. In Rezeptkiste, turn on *Interface for other programs* under *Administration → Features*. Then create a token under
+   *Administration → Interface* with access to the meal plan, shopping list, baking and cooking timers.
 3. In Home Assistant, add **Rezeptkiste** under *Settings → Devices & services* and enter the address and token.
 
 ## Lizenz
