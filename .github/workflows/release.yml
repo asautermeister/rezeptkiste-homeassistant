@@ -39,7 +39,10 @@ jobs:
             exit 0
           fi
           (cd custom_components/rezeptkiste && zip -r -X "$RUNNER_TEMP/rezeptkiste.zip" . -x '*__pycache__*')
-          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          # Notizen: der Abschnitt zu dieser Version aus der CHANGELOG.md
+          awk -v v="## $version" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::In CHANGELOG.md fehlt der Abschnitt zu $version"; exit 1; }
+          cat >> "$RUNNER_TEMP/notes.md" <<'NOTES'
           **Von Hand installieren:** `rezeptkiste.zip` in den Ordner `custom_components/rezeptkiste` im
           Konfigurationsordner von Home Assistant entpacken und Home Assistant neu starten.
           NOTES

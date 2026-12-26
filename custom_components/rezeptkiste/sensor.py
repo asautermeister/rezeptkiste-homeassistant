@@ -1,5 +1,6 @@
-"""Sensoren: heute geplant, nächster Timer, laufende Timer."""
+"""Sensoren: heute geplant, wird gerade gebacken, nächster Timer, laufende Timer."""
 
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -38,9 +39,21 @@ async def async_setup_entry(
     if data.plan:
         entities.append(TodaySensor(data.plan, "today"))
     if data.timers:
+        entities.append(BakingSensor(data.timers, "baking"))
         entities.append(NextTimerSensor(data.timers, "next_timer"))
         entities.append(RunningTimersSensor(data.timers, "running_timers"))
     async_add_entities(entities)
+
+
+def title_state(titles: Iterable[str]) -> str:
+    """Titel, mit Komma getrennt. „nothing“ wird in der Oberfläche übersetzt."""
+    text = ", ".join(titles) or "nothing"
+    return text if len(text) <= MAX_STATE else f"{text[: MAX_STATE - 1]}…"
+
+
+def timer_list(timers: list[Timer]) -> list[dict[str, Any]]:
+    """Alle Phasen einzeln, die früheste zuerst."""
+    return [{**t.details, "ends_at": t.ends_at.isoformat()} for t in timers]
 
 
 class TodaySensor(RezeptkisteEntity[PlanCoordinator], SensorEntity):
@@ -64,9 +77,8 @@ class TodaySensor(RezeptkisteEntity[PlanCoordinator], SensorEntity):
 
     @property
     def native_value(self) -> str:
-        """Titel, mit Komma getrennt. „nothing“ wird in der Oberfläche übersetzt."""
-        text = ", ".join(e["recipe"]["title"] for e in self._entries) or "nothing"
-        return text if len(text) <= MAX_STATE else f"{text[: MAX_STATE - 1]}…"
+        """Titel der geplanten Rezepte."""
+        return title_state(e["recipe"]["title"] for e in self._entries)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -83,6 +95,22 @@ class TodaySensor(RezeptkisteEntity[PlanCoordinator], SensorEntity):
                 for e in self._entries
             ]
         }
+
+
+class BakingSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
+    """Welche Rezepte gerade gebacken werden. Abgelaufene Phasen zählen mit, bis jemand weiterschaltet."""
+
+    _unrecorded_attributes = frozenset({"timers"})
+
+    @property
+    def native_value(self) -> str:
+        """Titel, jeder nur einmal, der mit dem frühesten Ende zuerst."""
+        return title_state(dict.fromkeys(t.details["recipe"] for t in self.coordinator.data))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Phase, Person, Link und Ende je Backvorgang."""
+        return {"timers": timer_list(self.coordinator.data)}
 
 
 class NextTimerSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
@@ -120,4 +148,4 @@ class RunningTimersSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Alle Phasen, die früheste zuerst."""
-        return {"timers": [{**t.details, "ends_at": t.ends_at.isoformat()} for t in self.coordinator.data]}
+        return {"timers": timer_list(self.coordinator.data)}

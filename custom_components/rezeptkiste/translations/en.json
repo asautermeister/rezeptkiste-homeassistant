@@ -69,6 +69,27 @@
       "timer": {
         "name": "Baking timer",
         "state_attributes": {
+          "label": {
+            "name": "Phase"
+          },
+          "next": {
+            "name": "Next phase"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "phase": {
+            "name": "Phase no."
+          },
+          "phases": {
+            "name": "Total phases"
+          },
+          "recipe": {
+            "name": "Recipe"
+          },
+          "url": {
+            "name": "Link"
+          },
           "event_type": {
             "state": {
               "finished": "Finished"
@@ -78,8 +99,37 @@
       }
     },
     "sensor": {
+      "baking": {
+        "name": "Currently baking",
+        "state": {
+          "nothing": "Nothing"
+        }
+      },
       "next_timer": {
-        "name": "Next baking timer"
+        "name": "Next baking timer",
+        "state_attributes": {
+          "label": {
+            "name": "Phase"
+          },
+          "next": {
+            "name": "Next phase"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "phase": {
+            "name": "Phase no."
+          },
+          "phases": {
+            "name": "Total phases"
+          },
+          "recipe": {
+            "name": "Recipe"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
       },
       "running_timers": {
         "name": "Open baking phases"

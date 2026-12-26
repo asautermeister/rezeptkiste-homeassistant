@@ -13,6 +13,7 @@ Zeigt Wochenplan, Backphasen und Einkaufsliste aus der
 |---|---|
 | Kalender **Wochenplan** | ein ganztägiger Eintrag pro geplantem Rezept, mit Menge, Dauer und Link |
 | Sensor **Heute geplant** | die Titel von heute, sonst „Nichts geplant“. Die Rezepte einzeln im Attribut `recipes` |
+| Sensor **Wird gerade gebacken** | das Rezept, das gerade gebacken wird, bei mehreren alle mit Komma getrennt. Sonst „Nichts“ |
 | Sensor **Nächster Back-Timer** | wann die nächste Backphase endet, mit Bezeichnung, Person und Rezept |
 | Sensor **Offene Backphasen** | wie viele laufen, für alle im Haushalt. Abgelaufene zählen mit, bis jemand weiterschaltet |
 | Ereignis **Back-Timer** | meldet jede abgelaufene Backphase einmal |
@@ -71,8 +72,10 @@ actions:
       message: "{{ trigger.to_state.attributes.label }} ist fertig ({{ trigger.to_state.attributes.person }})"
 ```
 
-Weitere Attribute: `next` (nächste Phase), `phase`, `phases` und `url`. Die Namen der Entitäten hängen von der Sprache deines
-Home Assistant ab.
+Weitere Attribute: `next` (nächste Phase), `phase`, `phases` und `url`.
+
+Die Entität heißt bei dir vielleicht anders: Der Name richtet sich nach der Sprache deines Home Assistant und dem Bereich, dem
+das Gerät zugeordnet ist, z. B. `event.kuche_rezeptkiste_back_timer`. Die genaue ID steht in den Details der Entität.
 
 ## Gut zu wissen
 
@@ -106,6 +109,7 @@ ruff check . && ruff format --check .
 Konzept und Diskussion: [asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78)
 
 Eine neue Version erscheint von selbst, sobald auf `main` eine höhere `version` in der `manifest.json` steht.
+Was neu ist, gehört vorher in die [CHANGELOG.md](CHANGELOG.md), daraus entstehen die Release-Notizen.
 
 ## English
 
@@ -113,7 +117,7 @@ Shows the meal plan, baking timers and shopping list from the self-hosted recipe
 [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant. The interface is available in German and English.
 
 - **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
-- **Baking timers** of everyone in the household: next end time, number of open phases, and an event when a phase finishes
+- **Baking timers** of everyone in the household: current recipe, next end time, number of open phases, and an event when a phase finishes
 - **Shopping list** as a read-only to-do list
 
 Requires Home Assistant 2026.11 and Rezeptkiste 1.6.5 or later. Install it with the badge above, turn on the API in Rezeptkiste

@@ -69,6 +69,27 @@
       "timer": {
         "name": "Back-Timer",
         "state_attributes": {
+          "label": {
+            "name": "Phase"
+          },
+          "next": {
+            "name": "Nächste Phase"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "phase": {
+            "name": "Phase Nr."
+          },
+          "phases": {
+            "name": "Phasen insgesamt"
+          },
+          "recipe": {
+            "name": "Rezept"
+          },
+          "url": {
+            "name": "Link"
+          },
           "event_type": {
             "state": {
               "finished": "Abgelaufen"
@@ -78,8 +99,37 @@
       }
     },
     "sensor": {
+      "baking": {
+        "name": "Wird gerade gebacken",
+        "state": {
+          "nothing": "Nichts"
+        }
+      },
       "next_timer": {
-        "name": "Nächster Back-Timer"
+        "name": "Nächster Back-Timer",
+        "state_attributes": {
+          "label": {
+            "name": "Phase"
+          },
+          "next": {
+            "name": "Nächste Phase"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "phase": {
+            "name": "Phase Nr."
+          },
+          "phases": {
+            "name": "Phasen insgesamt"
+          },
+          "recipe": {
+            "name": "Rezept"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
       },
       "running_timers": {
         "name": "Offene Backphasen"

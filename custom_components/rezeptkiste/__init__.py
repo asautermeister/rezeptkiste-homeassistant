@@ -23,6 +23,7 @@ PLATFORMS = [Platform.CALENDAR, Platform.EVENT, Platform.SENSOR, Platform.TODO]
 ENTITY_AREAS = {
     "plan": AREA_PLAN,
     "today": AREA_PLAN,
+    "baking": AREA_TIMERS,
     "next_timer": AREA_TIMERS,
     "running_timers": AREA_TIMERS,
     "timer": AREA_TIMERS,

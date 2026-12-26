@@ -94,6 +94,7 @@ async def test_empty(hass: HomeAssistant, server: Server, entry: MockConfigEntry
     await setup(hass, entry)
     assert state(hass, "today").state == "nothing"
     assert state(hass, "plan").state == "off"
+    assert state(hass, "baking").state == "nothing"
     assert state(hass, "next_timer").state == "unknown"
     assert state(hass, "running_timers").state == "0"
     assert state(hass, "timer").state == "unknown"
@@ -131,6 +132,32 @@ async def test_timer_finishes_on_time(
     for _ in range(4):
         await tick(hass, freezer, 31)
     assert state(hass, "timer").state == event.state
+
+
+async def test_baking(
+    hass: HomeAssistant, server: Server, entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """Welche Rezepte: nach Ende sortiert, jedes einmal, auch nach dem Ablauf."""
+    now = dt_util.utcnow()
+    rolls = {"id": 8, "title": "Brötchen", "url": None}
+    server.timers = [
+        timer("bake-1-0", now + timedelta(hours=2)),
+        timer("bake-2-0", now + timedelta(seconds=20), recipe=rolls),
+        timer("bake-3-0", now + timedelta(hours=1), person="Bernd"),
+    ]
+    await setup(hass, entry)
+    baking = state(hass, "baking")
+    assert baking.state == "Brötchen, Bauernbrot"
+    assert [t["person"] for t in baking.attributes["timers"]] == ["Anna", "Bernd", "Anna"]
+    assert baking.attributes["timers"][0]["ends_at"].startswith("2026-12-23T17:20:20")
+    await tick(hass, freezer, 21)
+    assert state(hass, "baking").state == "Brötchen, Bauernbrot"
+    server.timers = server.timers[:1]
+    await tick(hass, freezer, 31)
+    assert state(hass, "baking").state == "Bauernbrot"
+    server.timers = []
+    await tick(hass, freezer, 31)
+    assert state(hass, "baking").state == "nothing"
 
 
 async def test_two_at_once(
