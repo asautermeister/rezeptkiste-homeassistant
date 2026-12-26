@@ -28,7 +28,7 @@ Integration innerhalb von 15 Minuten.
 ## Voraussetzungen
 
 - Home Assistant ab 2026.11
-- Rezeptkiste ab 1.6.5, für Koch-Timer ab 1.7.0
+- Rezeptkiste ab 1.6.5, für Koch-Timer ab 1.6.9
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -125,7 +125,7 @@ Shows the meal plan, baking timers and shopping list from the self-hosted recipe
 
 - **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
 - **Baking timers** of everyone in the household: current recipe, next end time, number of open phases, and an event when a phase finishes
-- **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one finishes (Rezeptkiste 1.7.0 or later)
+- **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one finishes (Rezeptkiste 1.6.9 or later)
 - **Shopping list** as a read-only to-do list
 
 Requires Home Assistant 2026.11 and Rezeptkiste 1.6.5 or later. Install it with the badge above, turn on the API in Rezeptkiste

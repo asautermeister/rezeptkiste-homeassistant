@@ -2,10 +2,10 @@
 
 ## 0.3.0
 
-- **Koch-Timer** aus den Rezeptschritten: Sensoren „Nächster Koch-Timer“ und „Laufende Koch-Timer“ sowie das Ereignis „Koch-Timer“ beim Ablauf. Braucht Rezeptkiste 1.7.0 und ein neues Token mit dem Bereich „Koch-Timer“
+- **Koch-Timer** aus den Rezeptschritten: Sensoren „Nächster Koch-Timer“ und „Laufende Koch-Timer“ sowie das Ereignis „Koch-Timer“ beim Ablauf. Braucht Rezeptkiste 1.6.9 und ein neues Token mit dem Bereich „Koch-Timer“
 - Unbekannte Arten von Timern werden übersprungen
 
-*Cooking timers from recipe steps: two sensors and an event. Requires Rezeptkiste 1.7.0 and a new token with access to cooking timers.*
+*Cooking timers from recipe steps: two sensors and an event. Requires Rezeptkiste 1.6.9 and a new token with access to cooking timers.*
 
 ## 0.2.0
 
