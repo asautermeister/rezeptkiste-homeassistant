@@ -1,0 +1,24 @@
+# Prüft das Repository nach den Regeln des Marketplace und von HACS. Beide lesen nur öffentliche
+# Repositorys: Solange dieses privat ist, wird die Prüfung übersprungen. Beim Veröffentlichen startet sie selbst.
+name: Marketplace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  public:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  hacs:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          comment: false

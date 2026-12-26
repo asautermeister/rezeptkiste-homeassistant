@@ -3,9 +3,9 @@
 Zeigt Wochenplan, Backphasen und Einkaufsliste aus der
 [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant.
 
-*Home Assistant integration for the self-hosted recipe app Rezeptkiste: meal plan, baking timers and shopping list. The interface is available in German and English.*
+*[English version below](#english)*
 
-> **Stand: 0.1.0, erste Testfassung.** Noch nicht im Marketplace, Installation von Hand (siehe unten).
+<img src="docs/uebersicht.png" width="336" alt="Rezeptkiste in Home Assistant: Einkaufsliste, heute geplante Rezepte, nächster Back-Timer und Wochenplan">
 
 ## Was du bekommst
 
@@ -26,19 +26,34 @@ Integration innerhalb von 15 Minuten.
 - Home Assistant ab 2026.11
 - Rezeptkiste ab 1.6.5
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-1. `rezeptkiste.zip` aus dem [neuesten Release](https://github.com/asautermeister/rezeptkiste-homeassistant/releases/latest)
-   laden. Im Konfigurationsordner von Home Assistant (dort, wo die `configuration.yaml` liegt) den Ordner
-   `custom_components/rezeptkiste` anlegen und das Paket **darin** entpacken. Die `manifest.json` liegt dann direkt in
-   diesem Ordner.
-2. Home Assistant neu starten.
-3. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
-   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen und Einkaufsliste anlegen.
-4. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
-   und Token eintragen.
+[![Rezeptkiste im Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=asautermeister&repository=rezeptkiste-homeassistant&category=integration)
+
+Der Link öffnet diese Integration im Marketplace deines Home Assistant. Bestätige dort, dass sie als eigenes Repository
+hinzugefügt wird, und installiere sie. Home Assistant muss dafür mit GitHub verbunden sein. Updates erscheinen danach unter
+*Einstellungen → Updates*.
+
+<details>
+<summary>Von Hand installieren</summary>
+
+`rezeptkiste.zip` aus dem [neuesten Release](https://github.com/asautermeister/rezeptkiste-homeassistant/releases/latest)
+laden. Im Konfigurationsordner von Home Assistant (dort, wo die `configuration.yaml` liegt) den Ordner
+`custom_components/rezeptkiste` anlegen, das Paket **darin** entpacken und Home Assistant neu starten. Die `manifest.json`
+liegt dann direkt in diesem Ordner.
 
 Zum Aktualisieren den Inhalt des Ordners durch das neue Paket ersetzen und neu starten. Die Einrichtung bleibt erhalten.
+
+</details>
+<!-- ha-marketplace:exclude-end -->
+
+## Einrichten
+
+1. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
+   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen und Einkaufsliste anlegen.
+2. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
+   und Token eintragen.
 
 ## Beispiel: Nachricht aufs Handy
 
@@ -91,6 +106,19 @@ ruff check . && ruff format --check .
 Konzept und Diskussion: [asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78)
 
 Eine neue Version erscheint von selbst, sobald auf `main` eine höhere `version` in der `manifest.json` steht.
+
+## English
+
+Shows the meal plan, baking timers and shopping list from the self-hosted recipe app
+[Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant. The interface is available in German and English.
+
+- **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
+- **Baking timers** of everyone in the household: next end time, number of open phases, and an event when a phase finishes
+- **Shopping list** as a read-only to-do list
+
+Requires Home Assistant 2026.11 and Rezeptkiste 1.6.5 or later. Install it with the badge above, turn on the API in Rezeptkiste
+(*Administration → Features*) and create a token with access to the meal plan, baking and shopping list. Then add
+**Rezeptkiste** under *Settings → Devices & services*.
 
 ## Lizenz
 
