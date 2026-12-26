@@ -1,0 +1,114 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This Rezeptkiste is already set up.",
+      "reauth_successful": "The new token has been saved.",
+      "reconfigure_successful": "The connection has been changed.",
+      "wrong_installation": "This is a different Rezeptkiste from the one that was set up."
+    },
+    "error": {
+      "api_disabled": "The API is turned off or was not found at this address. Turn it on under Administration → Features (Rezeptkiste 1.6.5 or later).",
+      "cannot_connect": "Rezeptkiste cannot be reached or gave an unexpected answer. Check the address and the certificate.",
+      "invalid_auth": "Rezeptkiste does not accept this token.",
+      "invalid_url": "Enter an address that starts with http:// or https://, without a user name or password.",
+      "no_areas": "This token cannot read anything that this integration shows. Check the areas of the token and whether meal plan, baking or shopping list is turned on.",
+      "rate_limited": "Too many requests. Wait 15 minutes and try again.",
+      "redirect": "This address redirects to another one. Enter the final address, usually the one with https.",
+      "token_required": "Enter the token again when you change the address.",
+      "unknown": "Unexpected error. Details are in the Home Assistant log.",
+      "unsupported_version": "This Rezeptkiste uses a version of the API that this integration does not know. Update both."
+    },
+    "step": {
+      "user": {
+        "title": "Rezeptkiste",
+        "description": "Shows the meal plan, baking phases and shopping list from your Rezeptkiste. The API must be turned on there (Administration → Features).",
+        "data": {
+          "url": "Address",
+          "token": "Access token",
+          "verify_ssl": "Check the SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of your Rezeptkiste, for example {example_url}. Use https: without it, anyone in your network could read the token.",
+          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking and shopping list.",
+          "verify_ssl": "Only turn this off for a self-signed certificate in your own network."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New access token",
+        "description": "Rezeptkiste no longer accepts the token. It may have been revoked, or the person who created it is no longer an administrator.",
+        "data": {
+          "token": "Access token"
+        },
+        "data_description": {
+          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking and shopping list."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "Change the address or the token.",
+        "data": {
+          "url": "Address",
+          "token": "Access token",
+          "verify_ssl": "Check the SSL certificate"
+        },
+        "data_description": {
+          "url": "Address of your Rezeptkiste, for example {example_url}. Use https: without it, anyone in your network could read the token.",
+          "token": "Leave empty to keep the current token. A new address always needs the token again.",
+          "verify_ssl": "Only turn this off for a self-signed certificate in your own network."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "plan": {
+        "name": "Meal plan"
+      }
+    },
+    "event": {
+      "timer": {
+        "name": "Baking timer",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Finished"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "next_timer": {
+        "name": "Next baking timer"
+      },
+      "running_timers": {
+        "name": "Open baking phases"
+      },
+      "today": {
+        "name": "Planned today",
+        "state": {
+          "nothing": "Nothing planned"
+        }
+      }
+    },
+    "todo": {
+      "shopping_list": {
+        "name": "Shopping list"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Rezeptkiste no longer accepts the access token."
+    },
+    "disabled": {
+      "message": "This area is turned off in Rezeptkiste, or the token may not read it."
+    },
+    "rate_limited": {
+      "message": "Too many requests to Rezeptkiste."
+    },
+    "update_failed": {
+      "message": "Rezeptkiste could not be read: {error}"
+    }
+  }
+}

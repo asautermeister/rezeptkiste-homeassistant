@@ -1,33 +1,88 @@
 # Rezeptkiste für Home Assistant
 
-Integration, die Wochenplan, Backphasen und Einkaufsliste aus der
-[Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant anzeigt.
+Zeigt Wochenplan, Backphasen und Einkaufsliste aus der
+[Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant.
 
-> **Stand: in Planung.** Hier gibt es noch nichts zu installieren. Bis dahin geht es mit der eingebauten
-> REST-Integration, siehe [Anleitung](https://github.com/asautermeister/rezeptkiste/blob/main/docs/schnittstelle.md#home-assistant).
+*Home Assistant integration for the self-hosted recipe app Rezeptkiste: meal plan, baking timers and shopping list. The interface is available in German and English.*
 
-*Home Assistant integration for the self-hosted recipe app Rezeptkiste. Work in progress, nothing to install yet.*
+> **Stand: 0.1.0, erste Testfassung.** Noch nicht im Marketplace, Installation von Hand (siehe unten).
 
-## Geplant für die erste Version
+## Was du bekommst
 
 | In Home Assistant | Inhalt |
 |---|---|
-| Kalender „Wochenplan“ | ein ganztägiger Eintrag pro geplantem Rezept |
-| Sensor „Heute“ | was heute geplant ist |
-| Sensoren für Timer | nächster Endzeitpunkt und Anzahl laufender Backphasen, für alle im Haushalt mit Name |
-| Ereignis „Timer“ | meldet eine abgelaufene Backphase, z. B. für eine Nachricht aufs Handy |
-| To-do-Liste „Einkaufsliste“ | die neueste Liste, zuerst nur lesen |
+| Kalender **Wochenplan** | ein ganztägiger Eintrag pro geplantem Rezept, mit Menge, Dauer und Link |
+| Sensor **Heute geplant** | die Titel von heute, sonst „Nichts geplant“. Die Rezepte einzeln im Attribut `recipes` |
+| Sensor **Nächster Back-Timer** | wann die nächste Backphase endet, mit Bezeichnung, Person und Rezept |
+| Sensor **Offene Backphasen** | wie viele laufen, für alle im Haushalt. Abgelaufene zählen mit, bis jemand weiterschaltet |
+| Ereignis **Back-Timer** | meldet jede abgelaufene Backphase einmal |
+| To-do-Liste **Einkaufsliste** | die neueste Liste, nur lesen. Abhaken geht in der Rezeptkiste |
 
-Was in der Rezeptkiste ausgeschaltet ist, erscheint nicht.
+Was in der Rezeptkiste ausgeschaltet ist oder das Token nicht lesen darf, erscheint nicht. Änderungen daran übernimmt die
+Integration innerhalb von 15 Minuten.
 
-## Rahmen
+## Voraussetzungen
 
-- Einrichtung über die Oberfläche: Adresse der Rezeptkiste und ein Zugriffstoken, kein YAML
-- Home Assistant fragt die Rezeptkiste ab, nie umgekehrt. Sie braucht also keinen Zugang zu Home Assistant.
-- Nur lesen, über `/api/v1` der Rezeptkiste (ab Version 1.6.5)
 - Home Assistant ab 2026.11
-- Domain `rezeptkiste`, Code unter `custom_components/rezeptkiste/`
-- Texte von Anfang an deutsch und englisch
+- Rezeptkiste ab 1.6.5
+
+## Installation
+
+1. Den Ordner `custom_components/rezeptkiste` aus diesem Repository nach `custom_components/rezeptkiste` im
+   Konfigurationsordner von Home Assistant kopieren (dort, wo die `configuration.yaml` liegt).
+2. Home Assistant neu starten.
+3. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
+   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen und Einkaufsliste anlegen.
+4. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
+   und Token eintragen.
+
+## Beispiel: Nachricht aufs Handy
+
+```yaml
+alias: Backphase fertig
+triggers:
+  - trigger: state
+    entity_id: event.rezeptkiste_back_timer
+    not_from: unavailable
+    not_to: [unavailable, unknown]
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      title: "{{ trigger.to_state.attributes.recipe }}"
+      message: "{{ trigger.to_state.attributes.label }} ist fertig ({{ trigger.to_state.attributes.person }})"
+```
+
+Weitere Attribute: `next` (nächste Phase), `phase`, `phases` und `url`. Die Namen der Entitäten hängen von der Sprache deines
+Home Assistant ab.
+
+## Gut zu wissen
+
+- **Abfrage:** Timer alle 30 Sekunden, Einkaufsliste alle 5 Minuten, Wochenplan alle 15 Minuten. Das Ende eines bekannten
+  Timers meldet Home Assistant trotzdem auf die Sekunde.
+- **Neu gestartet:** Läuft ein Timer ab, während Home Assistant aus ist, wird er nicht nachgemeldet.
+- **Koch-Timer** aus den Rezeptschritten fehlen noch, sie leben bisher nur im Browser.
+
+## Sicherheit
+
+- Die Integration liest nur und spricht nur mit der eingetragenen Adresse. Umleitungen folgt sie nicht.
+- Nimm https. Ohne lässt sich das Token im Netz mitlesen.
+- Home Assistant speichert das Token auf seinem Gerät und in seinen Backups. Geht eins verloren, widerrufe das Token in der
+  Rezeptkiste. Home Assistant fragt dann nach einem neuen.
+- Die Diagnose zum Herunterladen enthält weder Adresse und Token noch Namen oder Rezepte.
+
+## Entwickeln
+
+```bash
+pip install -r requirements-test.txt
+```
+
+```bash
+pytest
+```
+
+```bash
+ruff check . && ruff format --check .
+```
 
 Konzept und Diskussion: [asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78)
 

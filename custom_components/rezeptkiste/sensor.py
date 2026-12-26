@@ -1,0 +1,123 @@
+"""Sensoren: heute geplant, nächster Timer, laufende Timer."""
+
+from datetime import datetime
+from typing import Any
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
+
+from .calendar import total_minutes
+from .coordinator import (
+    PlanCoordinator,
+    RezeptkisteConfigEntry,
+    Timer,
+    TimerCoordinator,
+)
+from .entity import RezeptkisteEntity
+
+PARALLEL_UPDATES = 0
+# Längere Zustände nimmt Home Assistant nicht an
+MAX_STATE = 255
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: RezeptkisteConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Sensoren der verfügbaren Bereiche anlegen."""
+    data = entry.runtime_data
+    entities: list[SensorEntity] = []
+    if data.plan:
+        entities.append(TodaySensor(data.plan, "today"))
+    if data.timers:
+        entities.append(NextTimerSensor(data.timers, "next_timer"))
+        entities.append(RunningTimersSensor(data.timers, "running_timers"))
+    async_add_entities(entities)
+
+
+class TodaySensor(RezeptkisteEntity[PlanCoordinator], SensorEntity):
+    """Was heute geplant ist."""
+
+    _unrecorded_attributes = frozenset({"recipes"})
+
+    async def async_added_to_hass(self) -> None:
+        """Um Mitternacht auf den neuen Tag umschalten, ohne auf die nächste Abfrage zu warten."""
+        await super().async_added_to_hass()
+
+        @callback
+        def _new_day(_now: datetime) -> None:
+            self.async_write_ha_state()
+
+        self.async_on_remove(async_track_time_change(self.hass, _new_day, hour=0, minute=0, second=0))
+
+    @property
+    def _entries(self) -> list[dict[str, Any]]:
+        return self.coordinator.data.get(dt_util.now().date(), [])
+
+    @property
+    def native_value(self) -> str:
+        """Titel, mit Komma getrennt. „nothing“ wird in der Oberfläche übersetzt."""
+        text = ", ".join(e["recipe"]["title"] for e in self._entries) or "nothing"
+        return text if len(text) <= MAX_STATE else f"{text[: MAX_STATE - 1]}…"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Die Rezepte einzeln, z. B. für eine eigene Karte."""
+        return {
+            "recipes": [
+                {
+                    "title": e["recipe"]["title"],
+                    "url": e["recipe"]["url"],
+                    "servings": e["servings"],
+                    "servings_unit": e["servings_unit"],
+                    "minutes": total_minutes(e) or None,
+                }
+                for e in self._entries
+            ]
+        }
+
+
+class NextTimerSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
+    """Wann die nächste Backphase endet."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def _timer(self) -> Timer | None:
+        now = dt_util.utcnow()
+        return next((t for t in self.coordinator.data if t.ends_at > now), None)
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Endzeitpunkt, None = es läuft nichts."""
+        return timer.ends_at if (timer := self._timer) else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Bezeichnung, Person und Rezept."""
+        return timer.details if (timer := self._timer) else None
+
+
+class RunningTimersSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
+    """Wie viele Backphasen offen sind. Abgelaufene zählen mit, bis jemand weiterschaltet."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"timers"})
+
+    @property
+    def native_value(self) -> int:
+        """Anzahl."""
+        return len(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Alle Phasen, die früheste zuerst."""
+        return {"timers": [{**t.details, "ends_at": t.ends_at.isoformat()} for t in self.coordinator.data]}

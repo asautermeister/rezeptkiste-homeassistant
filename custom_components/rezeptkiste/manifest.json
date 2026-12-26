@@ -1,0 +1,14 @@
+{
+  "domain": "rezeptkiste",
+  "name": "Rezeptkiste",
+  "categories": ["productivity_information"],
+  "codeowners": ["@asautermeister"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://github.com/asautermeister/rezeptkiste-homeassistant",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/asautermeister/rezeptkiste-homeassistant/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

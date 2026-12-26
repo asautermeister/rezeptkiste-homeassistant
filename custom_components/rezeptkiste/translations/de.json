@@ -1,0 +1,114 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Diese Rezeptkiste ist schon eingerichtet.",
+      "reauth_successful": "Das neue Token ist gespeichert.",
+      "reconfigure_successful": "Die Verbindung ist geändert.",
+      "wrong_installation": "Das ist eine andere Rezeptkiste als die eingerichtete."
+    },
+    "error": {
+      "api_disabled": "Die Schnittstelle ist ausgeschaltet oder unter dieser Adresse nicht zu finden. Einschalten unter Verwaltung → Funktionen (ab Rezeptkiste 1.6.5).",
+      "cannot_connect": "Die Rezeptkiste ist nicht erreichbar oder antwortet unerwartet. Prüfe Adresse und Zertifikat.",
+      "invalid_auth": "Die Rezeptkiste nimmt dieses Token nicht an.",
+      "invalid_url": "Bitte eine Adresse mit http:// oder https:// eingeben, ohne Benutzername und Passwort.",
+      "no_areas": "Dieses Token darf nichts lesen, was diese Integration anzeigt. Prüfe die Bereiche des Tokens und ob Wochenplan, Backen oder Einkaufsliste eingeschaltet ist.",
+      "rate_limited": "Zu viele Anfragen. Bitte 15 Minuten warten und noch einmal versuchen.",
+      "redirect": "Diese Adresse leitet auf eine andere um. Gib die endgültige ein, meist die mit https.",
+      "token_required": "Gib bei einer neuen Adresse auch das Token noch einmal ein.",
+      "unknown": "Unerwarteter Fehler. Einzelheiten stehen im Protokoll von Home Assistant.",
+      "unsupported_version": "Diese Rezeptkiste nutzt eine Fassung der Schnittstelle, die diese Integration nicht kennt. Bitte beide aktualisieren."
+    },
+    "step": {
+      "user": {
+        "title": "Rezeptkiste",
+        "description": "Zeigt Wochenplan, Backphasen und Einkaufsliste aus deiner Rezeptkiste. Dort muss die Schnittstelle eingeschaltet sein (Verwaltung → Funktionen).",
+        "data": {
+          "url": "Adresse",
+          "token": "Zugriffstoken",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse deiner Rezeptkiste, zum Beispiel {example_url}. Nimm https: Ohne könnte jeder in deinem Netz das Token mitlesen.",
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen und Einkaufsliste.",
+          "verify_ssl": "Nur bei einem selbst signierten Zertifikat im eigenen Netz ausschalten."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Zugriffstoken",
+        "description": "Die Rezeptkiste nimmt das Token nicht mehr an. Vielleicht wurde es widerrufen, oder wer es angelegt hat, ist kein Admin mehr.",
+        "data": {
+          "token": "Zugriffstoken"
+        },
+        "data_description": {
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen und Einkaufsliste."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Adresse oder Token ändern.",
+        "data": {
+          "url": "Adresse",
+          "token": "Zugriffstoken",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse deiner Rezeptkiste, zum Beispiel {example_url}. Nimm https: Ohne könnte jeder in deinem Netz das Token mitlesen.",
+          "token": "Leer lassen, um das bisherige Token zu behalten. Bei einer neuen Adresse muss es neu eingegeben werden.",
+          "verify_ssl": "Nur bei einem selbst signierten Zertifikat im eigenen Netz ausschalten."
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "plan": {
+        "name": "Wochenplan"
+      }
+    },
+    "event": {
+      "timer": {
+        "name": "Back-Timer",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Abgelaufen"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "next_timer": {
+        "name": "Nächster Back-Timer"
+      },
+      "running_timers": {
+        "name": "Offene Backphasen"
+      },
+      "today": {
+        "name": "Heute geplant",
+        "state": {
+          "nothing": "Nichts geplant"
+        }
+      }
+    },
+    "todo": {
+      "shopping_list": {
+        "name": "Einkaufsliste"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Die Rezeptkiste nimmt das Zugriffstoken nicht mehr an."
+    },
+    "disabled": {
+      "message": "Dieser Bereich ist in der Rezeptkiste ausgeschaltet, oder das Token darf ihn nicht lesen."
+    },
+    "rate_limited": {
+      "message": "Zu viele Anfragen an die Rezeptkiste."
+    },
+    "update_failed": {
+      "message": "Die Rezeptkiste konnte nicht gelesen werden: {error}"
+    }
+  }
+}

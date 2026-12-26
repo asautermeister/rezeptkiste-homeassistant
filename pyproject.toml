@@ -1,0 +1,18 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "PL", "RUF", "SIM", "UP", "W"]
+ignore = [
+  "PLR2004", # Statuscodes sind lesbar genug
+  "RUF001", "RUF002", "RUF003", # deutsche Anführungszeichen und Gedankenstriche
+  "RUF012", # Klassenattribute wie in Home Assistant üblich
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components", "tests"]

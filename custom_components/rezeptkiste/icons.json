@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "calendar": { "plan": { "default": "mdi:silverware-fork-knife" } },
+    "event": { "timer": { "default": "mdi:timer-alert-outline" } },
+    "sensor": {
+      "next_timer": { "default": "mdi:timer-sand" },
+      "running_timers": { "default": "mdi:bread-slice-outline" },
+      "today": { "default": "mdi:pot-steam-outline" }
+    },
+    "todo": { "shopping_list": { "default": "mdi:basket-outline" } }
+  }
+}
