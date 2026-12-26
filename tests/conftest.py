@@ -118,6 +118,23 @@ def timer(id_: str, ends_at: datetime, **extra: Any) -> dict[str, Any]:
     }
 
 
+def cook_timer(id_: str, ends_at: datetime, **extra: Any) -> dict[str, Any]:
+    """Ein laufender Koch-Timer."""
+    return {
+        **timer(id_, ends_at),
+        "kind": "cook",
+        "label": "Schritt 3",
+        "person": "Bernd",
+        "recipe": {"id": 9, "title": "Nudelauflauf", "url": f"{URL}/rezept/9"},
+        "step": 3,
+        "seconds": 600,
+        "phase": None,
+        "phases": None,
+        "next": None,
+        **extra,
+    }
+
+
 @pytest.fixture
 def server(aioclient_mock: AiohttpClientMocker) -> Server:
     """Die nachgestellte Rezeptkiste."""

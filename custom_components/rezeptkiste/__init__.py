@@ -1,4 +1,4 @@
-"""Rezeptkiste: Wochenplan, Backphasen und Einkaufsliste in Home Assistant."""
+"""Rezeptkiste: Wochenplan, Timer und Einkaufsliste in Home Assistant."""
 
 from homeassistant.const import CONF_TOKEN, CONF_URL, CONF_VERIFY_SSL, Platform
 from homeassistant.core import HomeAssistant
@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import RezeptkisteClient
-from .const import AREA_PLAN, AREA_SHOPPING, AREA_TIMERS, DOMAIN
+from .const import AREA_COOKING, AREA_PLAN, AREA_SHOPPING, AREA_TIMERS, DOMAIN, TIMER_KINDS
 from .coordinator import (
     InfoCoordinator,
     PlanCoordinator,
@@ -27,6 +27,9 @@ ENTITY_AREAS = {
     "next_timer": AREA_TIMERS,
     "running_timers": AREA_TIMERS,
     "timer": AREA_TIMERS,
+    "next_cook_timer": AREA_COOKING,
+    "running_cook_timers": AREA_COOKING,
+    "cook_timer": AREA_COOKING,
     "shopping_list": AREA_SHOPPING,
 }
 
@@ -45,8 +48,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: RezeptkisteConfigEntry) 
     if AREA_PLAN in areas:
         data.plan = PlanCoordinator(hass, entry, client)
         await data.plan.async_config_entry_first_refresh()
-    if AREA_TIMERS in areas:
-        data.timers = TimerCoordinator(hass, entry, client)
+    if kinds := frozenset(kind for area, kind in TIMER_KINDS.items() if area in areas):
+        data.timers = TimerCoordinator(hass, entry, client, kinds)
         await data.timers.async_config_entry_first_refresh()
     if AREA_SHOPPING in areas:
         data.shopping = ShoppingCoordinator(hass, entry, client)

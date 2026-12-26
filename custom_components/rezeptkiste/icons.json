@@ -1,10 +1,15 @@
 {
   "entity": {
     "calendar": { "plan": { "default": "mdi:silverware-fork-knife" } },
-    "event": { "timer": { "default": "mdi:timer-alert-outline" } },
+    "event": {
+      "cook_timer": { "default": "mdi:timer-alert-outline" },
+      "timer": { "default": "mdi:timer-alert-outline" }
+    },
     "sensor": {
       "baking": { "default": "mdi:bread-slice" },
       "next_timer": { "default": "mdi:timer-sand" },
+      "next_cook_timer": { "default": "mdi:timer-sand" },
+      "running_cook_timers": { "default": "mdi:pot-mix-outline" },
       "running_timers": { "default": "mdi:bread-slice-outline" },
       "today": { "default": "mdi:pot-steam-outline" }
     },

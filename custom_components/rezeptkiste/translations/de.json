@@ -21,7 +21,7 @@
     "step": {
       "user": {
         "title": "Rezeptkiste",
-        "description": "Zeigt Wochenplan, Backphasen und Einkaufsliste aus deiner Rezeptkiste. Dort muss die Schnittstelle eingeschaltet sein (Verwaltung → Funktionen).",
+        "description": "Zeigt Wochenplan, Timer und Einkaufsliste aus deiner Rezeptkiste. Dort muss die Schnittstelle eingeschaltet sein (Verwaltung → Funktionen).",
         "data": {
           "url": "Adresse",
           "token": "Zugriffstoken",
@@ -29,7 +29,7 @@
         },
         "data_description": {
           "url": "Adresse deiner Rezeptkiste, zum Beispiel {example_url}. Nimm https: Ohne könnte jeder in deinem Netz das Token mitlesen.",
-          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen und Einkaufsliste.",
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen, Koch-Timer und Einkaufsliste.",
           "verify_ssl": "Nur bei einem selbst signierten Zertifikat im eigenen Netz ausschalten."
         }
       },
@@ -40,7 +40,7 @@
           "token": "Zugriffstoken"
         },
         "data_description": {
-          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen und Einkaufsliste."
+          "token": "In der Rezeptkiste unter Verwaltung → Schnittstelle anlegen, mit Zugriff auf Wochenplan, Backen, Koch-Timer und Einkaufsliste."
         }
       },
       "reconfigure": {
@@ -66,6 +66,31 @@
       }
     },
     "event": {
+      "cook_timer": {
+        "name": "Koch-Timer",
+        "state_attributes": {
+          "label": {
+            "name": "Schritt"
+          },
+          "minutes": {
+            "name": "Minuten"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "recipe": {
+            "name": "Rezept"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "event_type": {
+            "state": {
+              "finished": "Abgelaufen"
+            }
+          }
+        }
+      },
       "timer": {
         "name": "Back-Timer",
         "state_attributes": {
@@ -105,6 +130,26 @@
           "nothing": "Nichts"
         }
       },
+      "next_cook_timer": {
+        "name": "Nächster Koch-Timer",
+        "state_attributes": {
+          "label": {
+            "name": "Schritt"
+          },
+          "minutes": {
+            "name": "Minuten"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "recipe": {
+            "name": "Rezept"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
+      },
       "next_timer": {
         "name": "Nächster Back-Timer",
         "state_attributes": {
@@ -130,6 +175,9 @@
             "name": "Link"
           }
         }
+      },
+      "running_cook_timers": {
+        "name": "Laufende Koch-Timer"
       },
       "running_timers": {
         "name": "Offene Backphasen"

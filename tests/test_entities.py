@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.rezeptkiste.const import DOMAIN
 from custom_components.rezeptkiste.diagnostics import async_get_config_entry_diagnostics
 
-from .conftest import INSTALLATION, TOKEN, Server, planned, setup, timer
+from .conftest import INSTALLATION, TOKEN, Server, cook_timer, iso, planned, setup, timer
 
 START = "2026-12-23 17:20:00+00:00"
 TODAY = date(2026, 12, 23)
@@ -158,6 +158,53 @@ async def test_baking(
     server.timers = []
     await tick(hass, freezer, 31)
     assert state(hass, "baking").state == "nothing"
+
+
+async def test_cook_timers(
+    hass: HomeAssistant, server: Server, entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """Koch-Timer und Backphasen bleiben getrennt, unbekannte Arten außen vor."""
+    now = dt_util.utcnow()
+    server.scopes = [*server.scopes, "kochen"]
+    server.timers = [
+        cook_timer("cook-1", now + timedelta(seconds=20)),
+        {"id": "grill-1", "kind": "grill", "ends_at": iso(now + timedelta(seconds=5))},
+        timer("bake-1-0", now + timedelta(seconds=60)),
+        cook_timer("cook-2", now + timedelta(minutes=9)),
+    ]
+    await setup(hass, entry)
+    assert state(hass, "baking").state == "Bauernbrot"
+    assert state(hass, "running_timers").state == "1"
+    assert state(hass, "running_cook_timers").state == "2"
+    cook = state(hass, "next_cook_timer")
+    assert cook.state == "2026-12-23T17:20:20+00:00"
+    assert (cook.attributes["recipe"], cook.attributes["minutes"]) == ("Nudelauflauf", 10)
+    assert "phase" not in cook.attributes
+    assert state(hass, "next_timer").attributes["recipe"] == "Bauernbrot"
+
+    await tick(hass, freezer, 21)
+    done = state(hass, "cook_timer")
+    assert done.attributes["event_type"] == "finished"
+    assert (done.attributes["label"], done.attributes["person"]) == ("Schritt 3", "Bernd")
+    assert state(hass, "timer").state == "unknown"
+    assert state(hass, "next_cook_timer").state == "2026-12-23T17:29:00+00:00"
+
+    # Ausgeschaltet, dann endet die Backphase: Der Koch-Timer meldet sich nicht noch einmal
+    server.timers = server.timers[2:]
+    await tick(hass, freezer, 40)
+    assert state(hass, "running_cook_timers").state == "1"
+    assert state(hass, "timer").attributes["recipe"] == "Bauernbrot"
+    assert state(hass, "cook_timer").state == done.state
+
+
+async def test_only_cook_timers(hass: HomeAssistant, server: Server, entry: MockConfigEntry) -> None:
+    """Token nur für Koch-Timer: Backen, Plan und Liste fehlen."""
+    server.scopes = ["kochen"]
+    await setup(hass, entry)
+    assert len(hass.states.async_all()) == 3
+    assert state(hass, "running_cook_timers").state == "0"
+    assert state(hass, "next_cook_timer").state == "unknown"
+    assert state(hass, "cook_timer").state == "unknown"
 
 
 async def test_two_at_once(

@@ -6,7 +6,7 @@ from typing import Any
 from aiohttp import ClientError, ClientSession, ClientTimeout
 from yarl import URL
 
-from .const import API_VERSION, AREAS
+from .const import API_VERSION, AREA_COOKING, AREAS
 
 TIMEOUT = ClientTimeout(total=15)
 
@@ -51,8 +51,15 @@ def normalize_url(value: str) -> str:
 
 
 def available_areas(info: dict[str, Any]) -> frozenset[str]:
-    """Bereiche, die das Token lesen darf und die in der Rezeptkiste eingeschaltet sind."""
-    return frozenset(area for area in AREAS if area in info["scopes"] and info["features"].get(area) is True)
+    """Bereiche, die das Token lesen darf und die in der Rezeptkiste eingeschaltet sind.
+
+    Koch-Timer haben dort keinen eigenen Schalter und fehlen deshalb unter „features“.
+    """
+    return frozenset(
+        area
+        for area in AREAS
+        if area in info["scopes"] and info["features"].get(area, area == AREA_COOKING) is True
+    )
 
 
 class RezeptkisteClient:

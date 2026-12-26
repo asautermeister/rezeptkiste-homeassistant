@@ -21,7 +21,7 @@
     "step": {
       "user": {
         "title": "Rezeptkiste",
-        "description": "Shows the meal plan, baking phases and shopping list from your Rezeptkiste. The API must be turned on there (Administration → Features).",
+        "description": "Shows the meal plan, timers and shopping list from your Rezeptkiste. The API must be turned on there (Administration → Features).",
         "data": {
           "url": "Address",
           "token": "Access token",
@@ -29,7 +29,7 @@
         },
         "data_description": {
           "url": "Address of your Rezeptkiste, for example {example_url}. Use https: without it, anyone in your network could read the token.",
-          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking and shopping list.",
+          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking, cooking timers and shopping list.",
           "verify_ssl": "Only turn this off for a self-signed certificate in your own network."
         }
       },
@@ -40,7 +40,7 @@
           "token": "Access token"
         },
         "data_description": {
-          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking and shopping list."
+          "token": "Create it in Rezeptkiste under Administration → API, with access to the meal plan, baking, cooking timers and shopping list."
         }
       },
       "reconfigure": {
@@ -66,6 +66,31 @@
       }
     },
     "event": {
+      "cook_timer": {
+        "name": "Cooking timer",
+        "state_attributes": {
+          "label": {
+            "name": "Step"
+          },
+          "minutes": {
+            "name": "Minutes"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "recipe": {
+            "name": "Recipe"
+          },
+          "url": {
+            "name": "Link"
+          },
+          "event_type": {
+            "state": {
+              "finished": "Finished"
+            }
+          }
+        }
+      },
       "timer": {
         "name": "Baking timer",
         "state_attributes": {
@@ -105,6 +130,26 @@
           "nothing": "Nothing"
         }
       },
+      "next_cook_timer": {
+        "name": "Next cooking timer",
+        "state_attributes": {
+          "label": {
+            "name": "Step"
+          },
+          "minutes": {
+            "name": "Minutes"
+          },
+          "person": {
+            "name": "Person"
+          },
+          "recipe": {
+            "name": "Recipe"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
+      },
       "next_timer": {
         "name": "Next baking timer",
         "state_attributes": {
@@ -130,6 +175,9 @@
             "name": "Link"
           }
         }
+      },
+      "running_cook_timers": {
+        "name": "Running cooking timers"
       },
       "running_timers": {
         "name": "Open baking phases"

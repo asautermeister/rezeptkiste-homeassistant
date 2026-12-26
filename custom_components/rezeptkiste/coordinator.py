@@ -26,6 +26,7 @@ from .const import (
     INTERVAL_PLAN,
     INTERVAL_SHOPPING,
     INTERVAL_TIMERS,
+    KIND_COOK,
     LOGGER,
     PLAN_DAYS,
 )
@@ -150,28 +151,44 @@ class PlanCoordinator(RezeptkisteCoordinator[dict[date, list[dict[str, Any]]]]):
 
 @dataclass(frozen=True)
 class Timer:
-    """Eine Backphase. Der Endzeitpunkt gilt in der Uhr von Home Assistant."""
+    """Eine Backphase oder ein Koch-Timer. Der Endzeitpunkt gilt in der Uhr von Home Assistant."""
 
     id: str
+    kind: str
     ends_at: datetime
-    # Ende laut Rezeptkiste: verlängert jemand die Phase, ist es ein neues Ende
+    # Ende laut Rezeptkiste: verlängert jemand, ist es ein neues Ende
     key: tuple[str, str]
     details: dict[str, Any] = field(compare=False)
     label: str = ""
     person: str = ""
 
 
+def _details(timer: dict[str, Any]) -> dict[str, Any]:
+    """Angaben für Attribute und Ereignisse."""
+    details = {
+        "label": timer["label"],
+        "person": timer["person"],
+        "recipe": timer["recipe"]["title"],
+        "url": timer["recipe"]["url"],
+    }
+    if timer["kind"] == KIND_COOK:
+        return {**details, "minutes": round(timer["seconds"] / 60)}
+    return {**details, "phase": timer["phase"], "phases": timer["phases"], "next": timer["next"]}
+
+
 class TimerCoordinator(RezeptkisteCoordinator[list[Timer]]):
-    """Laufende Backphasen. Meldet den Ablauf auf die Sekunde statt erst bei der nächsten Abfrage."""
+    """Laufende Backphasen und Koch-Timer. Meldet den Ablauf auf die Sekunde, nicht erst beim Abfragen."""
 
     def __init__(
         self,
         hass: HomeAssistant,
         entry: RezeptkisteConfigEntry,
         client: RezeptkisteClient,
+        kinds: frozenset[str],
     ) -> None:
         """Abfrage einrichten."""
         super().__init__(hass, entry, client, "Timer", INTERVAL_TIMERS)
+        self.kinds = kinds
         self._offset = timedelta()
         self._reported: set[tuple[str, str]] = set()
         self._finished_listeners: list[Callable[[Timer], None]] = []
@@ -187,23 +204,22 @@ class TimerCoordinator(RezeptkisteCoordinator[list[Timer]]):
         timers = [
             Timer(
                 id=t["id"],
+                kind=t["kind"],
                 ends_at=dt_util.parse_datetime(t["ends_at"], raise_on_error=True) - self._offset,
                 key=(t["id"], t["ends_at"]),
                 label=t["label"],
                 person=t["person"],
-                details={
-                    "label": t["label"],
-                    "person": t["person"],
-                    "recipe": t["recipe"]["title"],
-                    "url": t["recipe"]["url"],
-                    "phase": t["phase"],
-                    "phases": t["phases"],
-                    "next": t["next"],
-                },
+                details=_details(t),
             )
+            # Was eine neuere Rezeptkiste sonst noch liefert, bleibt außen vor
             for t in data["timers"]
+            if t["kind"] in self.kinds
         ]
         return sorted(timers, key=lambda t: t.ends_at)
+
+    def of_kind(self, kind: str) -> list[Timer]:
+        """Nur Timer einer Art, der früheste zuerst."""
+        return [t for t in self.data if t.kind == kind]
 
     @callback
     def watch(self) -> CALLBACK_TYPE:

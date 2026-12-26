@@ -1,4 +1,4 @@
-"""Sensoren: heute geplant, wird gerade gebacken, nächster Timer, laufende Timer."""
+"""Sensoren: heute geplant, wird gerade gebacken, nächster und laufende Timer."""
 
 from collections.abc import Iterable
 from datetime import datetime
@@ -15,6 +15,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from .calendar import total_minutes
+from .const import KIND_BAKE, KIND_COOK
 from .coordinator import (
     PlanCoordinator,
     RezeptkisteConfigEntry,
@@ -39,9 +40,13 @@ async def async_setup_entry(
     if data.plan:
         entities.append(TodaySensor(data.plan, "today"))
     if data.timers:
-        entities.append(BakingSensor(data.timers, "baking"))
-        entities.append(NextTimerSensor(data.timers, "next_timer"))
-        entities.append(RunningTimersSensor(data.timers, "running_timers"))
+        if KIND_BAKE in data.timers.kinds:
+            entities.append(BakingSensor(data.timers, "baking", KIND_BAKE))
+            entities.append(NextTimerSensor(data.timers, "next_timer", KIND_BAKE))
+            entities.append(RunningTimersSensor(data.timers, "running_timers", KIND_BAKE))
+        if KIND_COOK in data.timers.kinds:
+            entities.append(NextTimerSensor(data.timers, "next_cook_timer", KIND_COOK))
+            entities.append(RunningTimersSensor(data.timers, "running_cook_timers", KIND_COOK))
     async_add_entities(entities)
 
 
@@ -52,7 +57,7 @@ def title_state(titles: Iterable[str]) -> str:
 
 
 def timer_list(timers: list[Timer]) -> list[dict[str, Any]]:
-    """Alle Phasen einzeln, die früheste zuerst."""
+    """Alle Timer einzeln, der früheste zuerst."""
     return [{**t.details, "ends_at": t.ends_at.isoformat()} for t in timers]
 
 
@@ -97,7 +102,20 @@ class TodaySensor(RezeptkisteEntity[PlanCoordinator], SensorEntity):
         }
 
 
-class BakingSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
+class TimerSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
+    """Gemeinsames der Timer-Sensoren: Jeder kennt nur eine Art."""
+
+    def __init__(self, coordinator: TimerCoordinator, key: str, kind: str) -> None:
+        """Welche Art gezeigt wird."""
+        super().__init__(coordinator, key)
+        self._kind = kind
+
+    @property
+    def _timers(self) -> list[Timer]:
+        return self.coordinator.of_kind(self._kind)
+
+
+class BakingSensor(TimerSensor):
     """Welche Rezepte gerade gebacken werden. Abgelaufene Phasen zählen mit, bis jemand weiterschaltet."""
 
     _unrecorded_attributes = frozenset({"timers"})
@@ -105,23 +123,23 @@ class BakingSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
     @property
     def native_value(self) -> str:
         """Titel, jeder nur einmal, der mit dem frühesten Ende zuerst."""
-        return title_state(dict.fromkeys(t.details["recipe"] for t in self.coordinator.data))
+        return title_state(dict.fromkeys(t.details["recipe"] for t in self._timers))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Phase, Person, Link und Ende je Backvorgang."""
-        return {"timers": timer_list(self.coordinator.data)}
+        return {"timers": timer_list(self._timers)}
 
 
-class NextTimerSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
-    """Wann die nächste Backphase endet."""
+class NextTimerSensor(TimerSensor):
+    """Wann der nächste Timer endet."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     @property
     def _timer(self) -> Timer | None:
         now = dt_util.utcnow()
-        return next((t for t in self.coordinator.data if t.ends_at > now), None)
+        return next((t for t in self._timers if t.ends_at > now), None)
 
     @property
     def native_value(self) -> datetime | None:
@@ -134,8 +152,8 @@ class NextTimerSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
         return timer.details if (timer := self._timer) else None
 
 
-class RunningTimersSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
-    """Wie viele Backphasen offen sind. Abgelaufene zählen mit, bis jemand weiterschaltet."""
+class RunningTimersSensor(TimerSensor):
+    """Wie viele Timer offen sind. Abgelaufene zählen mit, bis jemand weiterschaltet oder ausschaltet."""
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _unrecorded_attributes = frozenset({"timers"})
@@ -143,9 +161,9 @@ class RunningTimersSensor(RezeptkisteEntity[TimerCoordinator], SensorEntity):
     @property
     def native_value(self) -> int:
         """Anzahl."""
-        return len(self.coordinator.data)
+        return len(self._timers)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Alle Phasen, die früheste zuerst."""
-        return {"timers": timer_list(self.coordinator.data)}
+        """Alle Timer, der früheste zuerst."""
+        return {"timers": timer_list(self._timers)}

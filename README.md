@@ -1,6 +1,6 @@
 # Rezeptkiste für Home Assistant
 
-Zeigt Wochenplan, Backphasen und Einkaufsliste aus der
+Zeigt Wochenplan, Timer und Einkaufsliste aus der
 [Rezeptkiste](https://github.com/asautermeister/rezeptkiste) in Home Assistant.
 
 *[English version below](#english)*
@@ -17,6 +17,9 @@ Zeigt Wochenplan, Backphasen und Einkaufsliste aus der
 | Sensor **Nächster Back-Timer** | wann die nächste Backphase endet, mit Bezeichnung, Person und Rezept |
 | Sensor **Offene Backphasen** | wie viele laufen, für alle im Haushalt. Abgelaufene zählen mit, bis jemand weiterschaltet |
 | Ereignis **Back-Timer** | meldet jede abgelaufene Backphase einmal |
+| Sensor **Nächster Koch-Timer** | wann der nächste Timer aus einem Rezeptschritt endet, mit Rezept, Schritt und Person |
+| Sensor **Laufende Koch-Timer** | wie viele laufen, für alle im Haushalt |
+| Ereignis **Koch-Timer** | meldet jeden abgelaufenen Koch-Timer einmal |
 | To-do-Liste **Einkaufsliste** | die neueste Liste, nur lesen. Abhaken geht in der Rezeptkiste |
 
 Was in der Rezeptkiste ausgeschaltet ist oder das Token nicht lesen darf, erscheint nicht. Änderungen daran übernimmt die
@@ -25,7 +28,7 @@ Integration innerhalb von 15 Minuten.
 ## Voraussetzungen
 
 - Home Assistant ab 2026.11
-- Rezeptkiste ab 1.6.5
+- Rezeptkiste ab 1.6.5, für Koch-Timer ab 1.7.0
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -52,7 +55,8 @@ Zum Aktualisieren den Inhalt des Ordners durch das neue Paket ersetzen und neu s
 ## Einrichten
 
 1. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
-   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen und Einkaufsliste anlegen.
+   *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen, Koch-Timer und
+   Einkaufsliste anlegen.
 2. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
    und Token eintragen.
 
@@ -73,6 +77,9 @@ actions:
 ```
 
 Weitere Attribute: `next` (nächste Phase), `phase`, `phases` und `url`.
+
+Für Koch-Timer dasselbe mit `event.rezeptkiste_koch_timer`. Dort gibt es statt der Phasen das Attribut `minutes`, die
+eingestellte Dauer.
 
 Die Entität heißt bei dir vielleicht anders: Der Name richtet sich nach der Sprache deines Home Assistant und dem Bereich, dem
 das Gerät zugeordnet ist, z. B. `event.kuche_rezeptkiste_back_timer`. Die genaue ID steht in den Details der Entität.
@@ -118,10 +125,11 @@ Shows the meal plan, baking timers and shopping list from the self-hosted recipe
 
 - **Calendar** with one all-day entry per planned recipe, and a sensor with today's recipes
 - **Baking timers** of everyone in the household: current recipe, next end time, number of open phases, and an event when a phase finishes
+- **Cooking timers** from recipe steps: next end time, number of running timers, and an event when one finishes (Rezeptkiste 1.7.0 or later)
 - **Shopping list** as a read-only to-do list
 
 Requires Home Assistant 2026.11 and Rezeptkiste 1.6.5 or later. Install it with the badge above, turn on the API in Rezeptkiste
-(*Administration → Features*) and create a token with access to the meal plan, baking and shopping list. Then add
+(*Administration → Features*) and create a token with access to the meal plan, baking, cooking timers and shopping list. Then add
 **Rezeptkiste** under *Settings → Devices & services*.
 
 ## Lizenz
