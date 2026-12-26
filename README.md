@@ -28,13 +28,17 @@ Integration innerhalb von 15 Minuten.
 
 ## Installation
 
-1. Den Ordner `custom_components/rezeptkiste` aus diesem Repository nach `custom_components/rezeptkiste` im
-   Konfigurationsordner von Home Assistant kopieren (dort, wo die `configuration.yaml` liegt).
+1. `rezeptkiste.zip` aus dem [neuesten Release](https://github.com/asautermeister/rezeptkiste-homeassistant/releases/latest)
+   laden. Im Konfigurationsordner von Home Assistant (dort, wo die `configuration.yaml` liegt) den Ordner
+   `custom_components/rezeptkiste` anlegen und das Paket **darin** entpacken. Die `manifest.json` liegt dann direkt in
+   diesem Ordner.
 2. Home Assistant neu starten.
 3. In der Rezeptkiste unter *Verwaltung → Funktionen* die Schnittstelle einschalten und unter
    *Verwaltung → Schnittstelle* ein Token mit den Bereichen Wochenplan, Backen und Einkaufsliste anlegen.
 4. In Home Assistant unter *Einstellungen → Geräte & Dienste → Integration hinzufügen* nach **Rezeptkiste** suchen, Adresse
    und Token eintragen.
+
+Zum Aktualisieren den Inhalt des Ordners durch das neue Paket ersetzen und neu starten. Die Einrichtung bleibt erhalten.
 
 ## Beispiel: Nachricht aufs Handy
 
@@ -85,6 +89,8 @@ ruff check . && ruff format --check .
 ```
 
 Konzept und Diskussion: [asautermeister/rezeptkiste#78](https://github.com/asautermeister/rezeptkiste/issues/78)
+
+Eine neue Version erscheint von selbst, sobald auf `main` eine höhere `version` in der `manifest.json` steht.
 
 ## Lizenz
 

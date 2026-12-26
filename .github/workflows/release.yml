@@ -1,0 +1,48 @@
+# Veröffentlicht automatisch ein Release mit Paket, sobald auf main eine neue Version in der manifest.json steht.
+# Das Paket (rezeptkiste.zip) enthält den Inhalt von custom_components/rezeptkiste ohne Ordner darüber –
+# so erwarten es der Marketplace und HACS.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    uses: ./.github/workflows/pruefen.yml
+
+  release:
+    needs: pruefen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Paket bauen und veröffentlichen
+        run: |
+          version=$(jq -er .version custom_components/rezeptkiste/manifest.json)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Version $version ist schon veröffentlicht – nichts zu tun."
+            exit 0
+          fi
+          (cd custom_components/rezeptkiste && zip -r -X "$RUNNER_TEMP/rezeptkiste.zip" . -x '*__pycache__*')
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          **Von Hand installieren:** `rezeptkiste.zip` in den Ordner `custom_components/rezeptkiste` im
+          Konfigurationsordner von Home Assistant entpacken und Home Assistant neu starten.
+          NOTES
+          gh release create "v$version" "$RUNNER_TEMP/rezeptkiste.zip" --target "$GITHUB_SHA" \
+            --title "Rezeptkiste für Home Assistant $version" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
